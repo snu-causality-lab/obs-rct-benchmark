@@ -278,7 +278,7 @@ class OfficialCausalICM:
         if max(columns) >= obs.d:
             raise ValueError("effect_modifier_columns exceed the training covariate dimension")
         propensity = rct.known_propensity
-        if len(columns) < obs.d and not np.all(propensity == propensity[0]):
+        if len(columns) < obs.d and (propensity is None or not np.all(propensity == propensity[0])):
             raise ValueError("a covariate subset requires constant RCT assignment probabilities")
         native = _official_icm()
         object.__setattr__(self, "provenance_", {

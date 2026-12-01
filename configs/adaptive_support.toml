@@ -6,7 +6,7 @@ schema_version = 1
 
 [run]
 purpose = "smoke"
-scope = "Support-stress mechanisms M12 (deficient OBS treatment support) and M13 (target region absent from OBS); no method-ranking claim"
+scope = "Descriptive support-stress smoke run for M12 (near-positivity) and M13 (weak OBS covariate coverage)"
 seeds = [0, 1]
 policies = ["uniform", "geometry", "outcome_residual"]
 estimators = ["rct_t_extra_trees", "naive_pooled_t_extra_trees"]
@@ -15,8 +15,8 @@ pilot_size = 32
 tune_size = 16
 pool_size = 2048
 
-# Deficient support: about 30% of the target has true OBS treatment probability
-# below 0.01 or above 0.99, so OBS sees essentially one arm there.
+# Near-positivity: about 30% of the target has true OBS treatment probability
+# below 0.01 or above 0.99. Both arms retain positive probability there.
 [[scenarios]]
 kind = "structural"
 id = "M12"
@@ -25,8 +25,8 @@ evaluation_region = "deficient_support"
 n_obs = 2000
 n_eval = 2048
 
-# Absent from OBS: OBS sampling avoids a region holding 30% of the target
-# (about 0.3 of 2,000 OBS rows fall there); the trial pool still covers it.
+# Weak OBS coverage: about 0.3 of 2,000 OBS rows are expected in a region
+# holding 30% of the target. The trial pool samples it at target prevalence.
 [[scenarios]]
 kind = "structural"
 id = "M13"

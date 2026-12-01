@@ -20,10 +20,18 @@ The [scenario annotations](V03_SCENARIOS.md) distinguish trial/OBS effect transp
 | M9 | M8-like effects with weaker trial coverage in the effect region | Observed trial overlap limits correction |
 | M10 | Hidden treatment-selection confounding and source CATE shift | Two sources of regression discrepancy coexist |
 | M11 | Multiple confounding regions, Gaussian-mixture hidden variable, discontinuous CATE | Several modeling stresses coexist |
-| M12 | M0 with an unclipped, 10x observed treatment logit | Deficient OBS treatment support: OBS sees one arm in about 30% of the target |
-| M13 | M0 with OBS sampling suppressed in a 30% target region | Target region absent from OBS; only the trial covers it |
 
-M12 and M13 were added after the frozen 31-preset catalog; they are not part of the catalog studies and are used by the [adaptive support configuration](../configs/adaptive_support.toml). M mechanisms span several stresses at once. Differences between arbitrary M IDs therefore do not isolate a single causal design choice.
+M mechanisms span several stresses at once. Differences between arbitrary M IDs therefore do not isolate a single causal design choice.
+
+## Recruitment follow-up
+
+| Case | Main feature | Interpretation |
+| --- | --- | --- |
+| M12 | M0 with 10x observed treatment logit and the propensity floor removed | Near-positivity for OBS treatment. One arm has probability below 0.01 in about 30% of the target |
+| M13 | M0 with OBS sampling suppressed in a 30% target region | Weak OBS covariate coverage. The region is rare in OBS and sampled at target prevalence in the trial |
+| M0 noise pair | M0 with constant trial candidate residual variance or higher variance for opposite arms on either side of `X1 = 0` | Fixed CATE, candidate pools and population-average residual variance in each arm |
+
+The [joint recruitment follow-up](ADAPTIVE_FOLLOWUP.md) checks these cases outside the 31-preset catalog. The [subject-only support configuration](../configs/adaptive_support.toml) uses M12 and M13.
 
 ## Paired structural variants
 

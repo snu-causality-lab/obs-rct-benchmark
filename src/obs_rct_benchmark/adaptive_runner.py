@@ -6,7 +6,9 @@ import argparse
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
+from sys import float_info
 import tomllib
 from typing import Any, Mapping
 
@@ -18,7 +20,7 @@ from .evaluation import summarize_records
 from .methods import custom_provenance, make_method, method_names
 from .runner import (
     ScenarioConfig, _append_record, _generate, _hash, _load_json, _read_records,
-    _result_readme, _run_lock, _validate_public_values, _write_json, _write_text,
+    _result_readme, _run_lock, _validate_public_values, _write_json, _write_text, build_dgp_config,
     environment_provenance, external_method_provenance, method_seed,
     resolve_inference_policy, resolved_scenarios, source_provenance,
 )
@@ -175,8 +177,47 @@ def _expected(config: AdaptiveConfig) -> dict[str, dict[str, Any]]:
     return {x["record_id"]: x for x in rows}
 
 
+def _is_finite_nonnegative_score(value: Any) -> bool:
+    return (isinstance(value, (float, int)) and not isinstance(value, bool)
+            and 0 <= value <= float_info.max)
+
+
+def _validate_region_metrics(row: Mapping[str, Any], region: str, n_eval: int) -> None:
+    scored = row.get("region_metrics")
+    if not isinstance(scored, Mapping) or scored.get("region") != region:
+        raise ValueError("adaptive record lacks its declared region metrics")
+    partition = []
+    for side in ("inside", "outside"):
+        scores = scored.get(side)
+        if not isinstance(scores, Mapping) or not {"cate_mse", "root_pehe"} <= scores.keys():
+            raise ValueError(f"adaptive region metrics for {side} require both scores")
+        count = scores.get("n_eval")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError(f"adaptive region metrics for {side} require a nonnegative integer n_eval")
+        mse, root = scores["cate_mse"], scores["root_pehe"]
+        if count == 0:
+            if mse is not None or root is not None:
+                raise ValueError(f"adaptive region metrics for empty {side} require null scores")
+            continue
+        if not _is_finite_nonnegative_score(mse) or not _is_finite_nonnegative_score(root):
+            raise ValueError(f"adaptive region metrics for {side} require finite nonnegative scores")
+        if not math.isclose(root, math.sqrt(mse), rel_tol=1e-12):
+            raise ValueError(f"adaptive region metrics for {side} require root_pehe to be the square root of cate_mse")
+        partition.append((count, mse))
+    if sum(count for count, _ in partition) != n_eval:
+        raise ValueError(f"adaptive region metrics counts must sum to {n_eval}")
+    weighted_mse = sum((count / n_eval) * mse for count, mse in partition)
+    metrics = row.get("metrics")
+    whole_mse = metrics.get("cate_mse") if isinstance(metrics, Mapping) else None
+    if (not _is_finite_nonnegative_score(whole_mse)
+            or not math.isclose(weighted_mse, whole_mse, rel_tol=1e-12, abs_tol=math.ulp(0.0))):
+        raise ValueError("adaptive region metrics must reproduce the whole-target MSE")
+
+
 def _validate_records(config: AdaptiveConfig, records: list[dict[str, Any]]) -> set[str]:
     expected = _expected(config)
+    region_sizes = {s.key: build_dgp_config(config.pool_scenario(s)).n_eval
+                    for s in config.scenarios if s.key in config.evaluation_regions}
     seen = set()
     for row in records:
         if row.get("stage") == "recruitment" and row.get("status") != "failed":
@@ -201,12 +242,10 @@ def _validate_records(config: AdaptiveConfig, records: list[dict[str, Any]]) -> 
                 raise ValueError("simulation failure cannot contain acquired outcomes")
         elif row.get("stage") != "recruitment" and spent != row["budget"]:
             raise ValueError("completed acquisition must spend its budget")
-        region = config.evaluation_regions.get(row["scenario"].rsplit("/budget_", 1)[0])
+        scenario = row["scenario"].rsplit("/budget_", 1)[0]
+        region = config.evaluation_regions.get(scenario)
         if row["status"] == "ok" and region is not None:
-            scored = row.get("region_metrics")
-            if (not isinstance(scored, Mapping) or scored.get("region") != region
-                    or any(not isinstance(scored.get(side), Mapping) for side in ("inside", "outside"))):
-                raise ValueError("adaptive record lacks its declared region metrics")
+            _validate_region_metrics(row, region, region_sizes[scenario])
         elif "region_metrics" in row and row["region_metrics"] is not None:
             raise ValueError("adaptive record has undeclared region metrics")
         seen.add(key)

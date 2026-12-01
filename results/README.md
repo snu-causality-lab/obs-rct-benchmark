@@ -1,6 +1,6 @@
 # Results and execution examples
 
-The [AI-generated technical report](../docs/REPORT.md) covers every study below. Each packet below is the authoritative record of its frozen producer, configuration, source/environment identities, coverage and inference.
+The [AI-generated technical report](../docs/REPORT.md) covers the studies released through November 17, 2026. Each study packet records its frozen producer, configuration, source/environment identities, coverage and inference.
 
 | Study | Coverage | Question and readout |
 | --- | ---: | --- |
@@ -19,6 +19,8 @@ The [AI-generated technical report](../docs/REPORT.md) covers every study below.
 These are sampling replications within inspected synthetic mechanisms, not empirical-data or unseen-mechanism validation. Study-specific seed collections, targets, budgets and inference remain separate. The controlled GP's six conditions belong to one construction, not six canonical presets. Its OBS start is a prior-shrunken trial prediction, not an optimal OBS-only estimator. Native C08 uses a trial target different from canonical catalog C08.
 
 Package **0.3.0a8** registers 28 recipes, including variants and controls; not every recipe runs in every study. [Native implementation admission](native_adapter_admission/README.md), [causal-forest admission](causal_forest_admission/README.md), [inference-policy checks](inference_policy_checks/README.md) and [panel preflight](native_panel_preflight/README.md) provide implementation/resource evidence rather than accuracy rankings. The [verification guide](../docs/VERIFICATION.md) records their exact scopes.
+
+The [joint recruitment follow-up](../docs/ADAPTIVE_FOLLOWUP.md#development-check) archives a single-seed smoke heatmap and 32 records for the overlap and MacKay policies, uniform recruitment and randomized-arm MacKay.
 
 Reproduce each study with its frozen source and environment. Source fingerprints prevent resuming a retained tree under different code. The native panel's three unresolved attempts stay missing; its [packet](native_panel/README.md) exposes all 132 method rows, 72 comparisons and requested per-seed identities without retrying or replacing outcomes.
 

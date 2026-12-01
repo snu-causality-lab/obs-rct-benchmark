@@ -226,7 +226,7 @@ def _selection_view(training: TrainingView, rows: NDArray[np.bool_]) -> Training
         rct_train=SourceSample(train.X[rows], train.T[rows], train.Y[rows], source="rct",
                                role="rct_train", known_propensity=train.known_propensity[rows]),
         rct_tune=SourceSample(tune.X, tune.T, np.zeros(tune.n), source="rct", role="rct_tune",
-                              known_propensity=tune.known_propensity),
+                              known_propensity=tune.known_propensity, policy_assigned=tune.policy_assigned),
         target_reference=training.target_reference,
     )
 

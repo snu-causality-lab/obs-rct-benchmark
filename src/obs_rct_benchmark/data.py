@@ -38,7 +38,11 @@ def _readonly_float(values: ArrayLike, *, ndim: int) -> FloatArray:
 
 @dataclass(frozen=True)
 class SourceSample:
-    """One observed sample with an explicit source and role."""
+    """One observed sample with an explicit source and role.
+
+    Set ``policy_assigned`` for trial samples containing a policy-chosen arm.
+    Such samples do not expose known positive randomization probabilities.
+    """
 
     X: FloatArray
     T: FloatArray
@@ -46,6 +50,7 @@ class SourceSample:
     source: str
     role: str
     known_propensity: FloatArray | None = None
+    policy_assigned: bool = field(default=False, kw_only=True)
 
     def __post_init__(self) -> None:
         X = _readonly_float(self.X, ndim=2)
@@ -60,11 +65,15 @@ class SourceSample:
         if self.source not in {"obs", "rct"}:
             raise ValueError(f"unknown source: {self.source}")
         propensity = self.known_propensity
+        if not isinstance(self.policy_assigned, bool):
+            raise ValueError("policy_assigned must be boolean")
+        if self.policy_assigned and (self.source != "rct" or propensity is not None):
+            raise ValueError("policy-assigned trial samples cannot declare a known propensity")
         if self.source == "obs" and propensity is not None:
             raise ValueError(
                 "observational treatment propensities are not exposed to estimators"
             )
-        if self.source == "rct":
+        if self.source == "rct" and not self.policy_assigned:
             if propensity is None:
                 propensity = np.full(X.shape[0], 0.5, dtype=np.float64)
             propensity = _readonly_float(propensity, ndim=1)

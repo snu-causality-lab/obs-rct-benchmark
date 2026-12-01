@@ -4,13 +4,13 @@ Suppose you have a small randomized trial (RCT) and a larger observational sampl
 
 It provides:
 
-- **31 simulated scenarios ("presets") with known true CATE.** Nine come from the simulation designs of six published papers. Twenty-two are structural: twelve mechanisms and ten paired variants that vary hidden confounding, bias shape and population shift.
+- **31 catalog presets with known true CATE.** Nine come from the simulation designs of six published papers. Twenty-two are structural: twelve mechanisms and ten paired variants that vary hidden confounding, bias shape and population shift. The [recruitment follow-up](docs/ADAPTIVE_FOLLOWUP.md) uses additional support and noise scenarios.
 - **One method interface and a set of methods.** Simple baselines are built in. Adapters run four published fusion methods and the `grf` causal forest from their authors' code, and one further fusion method is reimplemented here.
 - **Result packets.** They keep every fit, its seed and any failure, together with the code and environment that produced it.
 
 **Main finding so far.** The [v1 core study](results/v1_core/SCIENTIFIC_RESULT.md) compares each method with an RCT-only learner chosen from trial data alone, as an analyst without the true CATE could do. CorNet with raw inputs has significantly lower error in 51 of 60 conditions with a 128-row trial and higher error in none; with a 512-row trial, 37 lower and 7 higher. DataFusionPPI is higher in 39 of its 58 applicable conditions with the smaller trial and mostly unresolved with the larger one. In [wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), the linear Integrative R-learner is better in 62 of 120 conditions and worse in 8, and TSR is worse in 80 or more under every TabPFN release. These results come from synthetic presets inspected during development. They do not show how the methods behave on real data.
 
-This is a research alpha, version 0.3.0a8. The [technical report](docs/REPORT.md) ([PDF](https://github.com/snu-causality-lab/obs-rct-benchmark/releases/download/report-2026-11-17/obsrct_benchmark_icml.pdf)) is an AI-generated research draft from November 2026 that covers every study below. It is not peer reviewed.
+This is a research alpha, version 0.3.0a8. The [technical report](docs/REPORT.md) ([PDF](https://github.com/snu-causality-lab/obs-rct-benchmark/releases/download/report-2026-11-17/obsrct_benchmark_icml.pdf)) is an AI-generated research draft covering the studies released through November 17, 2026. It is not peer reviewed.
 
 ## What is implemented
 
@@ -31,7 +31,7 @@ Each method is registered as one or more *recipes*, a method with fixed settings
 
 Optional recipes need more than the core install: R and pinned upstream code for Integrative R and the causal forest, the authors' code for Causal-ICM, and the `tsr` extra with a TabPFN checkpoint for TSR (GPU recommended). See [native settings](docs/V03_ADAPTERS.md), [installing upstream code](#public-upstream-methods) and the [TSR packet](results/tsr_study/README.md).
 
-The adapters run each method with its authors' default settings; the docs call these *native* recipes. The benchmark does not tune them, and they do not reproduce every paper's reported results. No published adaptive-design method is implemented yet. The [sequential recruitment track](docs/ADAPTIVE.md) has uniform, geometry-based and outcome-assisted reference policies.
+The adapters run each method with its authors' default settings; the docs call these *native* recipes. The benchmark does not tune them, and they do not reproduce every paper's reported results. The [sequential recruitment track](docs/ADAPTIVE.md) has uniform, geometry-based and outcome-assisted reference policies. The [joint recruitment follow-up](docs/ADAPTIVE_FOLLOWUP.md) adds OBS overlap and the MacKay rule evaluated in ABC3, including a randomized-arm variant.
 
 ### Scenarios
 
@@ -40,6 +40,7 @@ The adapters run each method with its authors' default settings; the docs call t
 | Paper-based designs | 8 translations and 1 explicit extension from six papers | Each paper's own simulation, with adaptations stated |
 | Structural mechanisms | M0–M11 | M0 has no hidden confounding. M1–M11 add hidden treatment selection of different shapes, effect complexity, study participation and source shift |
 | Paired variants | C01–C10 | One stated change to a structural mechanism, other components kept |
+| Recruitment follow-up | M12, M13 and the M0 noise pair | Weak OBS treatment overlap, weak OBS covariate coverage, or trial residual variance by arm and region |
 | Empirical covariates | Your own IHDP NPZ/CSV or ACIC2016 CSV files | Hide selected covariates and generate new OBS/RCT samples with exact finite-population targets |
 | Marginal sensitivity model | Constant Γ or a user-defined Γ(X) | Hidden treatment selection, controlled separately from outcomes and source shifts |
 
@@ -53,6 +54,8 @@ The six papers are CorNet, Experimental Grounding, the Integrative R-learner, El
 </picture>
 
 The [v1 core study](results/v1_core/SCIENTIFIC_RESULT.md) ran each preset at four budgets on fresh seeds: OBS 512 or 2,048 rows, crossed with RCT 128 or 512 training rows, 64 seeds each. Each fit is scored by CATE mean squared error (MSE) against the true CATE at 2,048 evaluation points. The figure shows the smallest and largest budgets. Its [plan](docs/V1_CORE_STUDY.md) was fixed before any of its fits.
+
+The [joint recruitment heatmap](docs/ADAPTIVE_FOLLOWUP.md#development-check) shows the 32 cells of a separate single-seed execution check.
 
 Rows M0–M11 are the structural mechanisms; M0 has no hidden confounding. Rows C01–C10 each change one component of a structural mechanism. The last nine rows are the paper designs. "Integrative R (KPS code)" is that paper's Simulation I, generated by its released code's option for Kallus, Puli and Shalit's data. DataFusionPPI is not applicable to Integrative R (multivariate), whose trial propensity depends on covariates. The [scenario descriptions](docs/COVERAGE.md) define every row.
 
@@ -157,7 +160,7 @@ The [empirical-data interface](docs/DATASETS.md#local-file-adapters) reads separ
 ## Choose an evaluation track
 
 - **Static estimation:** compare fixed observed-data recipes across named conditions and OBS/RCT sample budgets. Optional condition labels let one DGP appear at several budgets without changing its sampling seed. Reports show each condition's scores, paired differences, eligible intervals and failures. See the [protocol](docs/PROTOCOL.md) and [budget-grid example](docs/EXTENDING.md).
-- **Sequential recruitment:** reveal a common pilot, choose additional trial subjects from an outcome-hidden candidate pool, then fit at fixed outcome budgets. Every acquired outcome is charged. Uniform, geometry and outcome-assisted reference policies are included. See the [adaptive protocol](docs/ADAPTIVE.md).
+- **Sequential recruitment:** reveal a common pilot, choose additional trial subjects from an outcome-hidden candidate pool, then fit at fixed outcome budgets. Every acquired outcome is charged. See the [reference protocol](docs/ADAPTIVE.md) for fixed randomization and the [follow-up guide](docs/ADAPTIVE_FOLLOWUP.md) for joint candidate and arm selection.
 
 ## Learn with notebooks
 

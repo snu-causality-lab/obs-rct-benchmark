@@ -448,12 +448,12 @@ MECHANISM_CARDS: Mapping[str, Mapping[str, Any]] = {
         },
     },
     "M12": {
-        "title": "Deficient OBS treatment support",
-        "purpose": "OBS observes only one arm in part of the target; only the trial fills it",
-        "assumptions_varied": ["OBS treatment positivity"],
+        "title": "Weak treatment overlap in OBS",
+        "purpose": "One OBS treatment arm is rare in parts of the target",
+        "assumptions_varied": ["OBS near-positivity"],
         "preset": {
-            # M0 with an unclipped, 10x observed treatment logit: about 30% of
-            # the target has true OBS treatment probability <0.01 or >0.99.
+            # M0 without a propensity floor and with a 10x observed treatment logit.
+            # About 30% of the target has true OBS treatment probability <0.01 or >0.99.
             "bias_geometry": "constant",
             "bias_min": 1.0,
             "confounding_treatment": 0.0,
@@ -465,9 +465,9 @@ MECHANISM_CARDS: Mapping[str, Mapping[str, Any]] = {
         },
     },
     "M13": {
-        "title": "Target region absent from OBS",
-        "purpose": "OBS covariates avoid part of the target; only the trial covers it",
-        "assumptions_varied": ["OBS covariate support"],
+        "title": "Weak OBS covariate coverage",
+        "purpose": "OBS sampling is sparse in a target region with common trial coverage",
+        "assumptions_varied": ["OBS covariate density in the target region"],
         "preset": {
             # M0 outcomes and treatment; the localized region (30% of the
             # target) only labels where OBS sampling is suppressed. With
@@ -1885,6 +1885,7 @@ def _draw_source(
     *,
     source: Literal["obs", "rct"],
     role: str,
+    arm_noise_contrast: float | None = None,
 ) -> tuple[SourceSample, dict[str, FloatArray], dict[str, float]]:
     X = _draw_covariates(rng, n, cfg, source)
     region, sign = _geometry(X, cfg)
@@ -1925,24 +1926,30 @@ def _draw_source(
     tau_source = tau + d1 - d0
     beta0 = cfg.confounding_outcome_0 * severity * sign
     beta1 = cfg.confounding_outcome_1 * severity * sign
-    beta = np.where(T == 1.0, beta1, beta0)
-    Y = (
-        mu0_source
-        + T * tau_source
-        + beta * hidden_outcome
-        + _draw_noise(rng, X, cfg)
+    noise = _draw_noise(rng, X, cfg)
+    signed_contrast = (
+        arm_noise_contrast * np.sign(X[:, 0]) if arm_noise_contrast else None
     )
-    if participation_hidden is not None:
-        participation_loading = np.where(
-            T == 1.0,
-            cfg.participation_outcome_loading_1,
-            cfg.participation_outcome_loading_0,
-        )
-        Y = Y + participation_loading * participation_hidden
+
+    def outcome(arm: FloatArray | float) -> FloatArray:
+        beta = np.where(arm == 1.0, beta1, beta0)
+        error = noise
+        if signed_contrast is not None:
+            error = noise * np.sqrt(1.0 + (2.0 * arm - 1.0) * signed_contrast)
+        y = mu0_source + arm * tau_source + beta * hidden_outcome + error
+        if participation_hidden is not None:
+            participation_loading = np.where(
+                arm == 1.0,
+                cfg.participation_outcome_loading_1,
+                cfg.participation_outcome_loading_0,
+            )
+            y = y + participation_loading * participation_hidden
+        return y
+
     sample = SourceSample(
         X=X,
         T=T,
-        Y=Y,
+        Y=outcome(T),
         source=source,
         role=role,
         known_propensity=(individual_propensity if source == "rct" else None),
@@ -1982,6 +1989,10 @@ def _draw_source(
             participation_t_correlation
         )
         realized["participation_hidden_signal"] = participation_hidden
+    if arm_noise_contrast is not None:
+        potential_outcomes = np.column_stack((outcome(0.0), outcome(1.0)))
+        potential_outcomes.setflags(write=False)
+        realized["potential_outcomes"] = potential_outcomes
     return sample, realized, diagnostics
 
 
@@ -1998,12 +2009,50 @@ def generate_structural_problem(
 ) -> SimulationProblem:
     """Generate independent observed roles and separate evaluation-only truth."""
 
+    problem, _ = _generate_structural_problem(cfg, seed)
+    return problem
+
+
+def generate_joint_structural_problem(
+    cfg: StructuralDGPConfig,
+    seed: int,
+    *,
+    arm_noise_contrast: float = 0.0,
+) -> tuple[SimulationProblem, FloatArray]:
+    """Return the problem and candidate outcomes in arm order for simulation replay.
+
+    Both outcomes share the candidate's latent draws and the same residual
+    draw. At positive contrast, the residual variance is multiplied by
+    ``1 + arm_noise_contrast * (2 * arm - 1) * sign(X[:, 0])`` in the candidate
+    pool. The canonical M0 design has symmetric candidate covariates and
+    constant base residual variance, so each arm's marginal residual variance
+    stays fixed.
+    """
+    if not 0.0 <= arm_noise_contrast < 1.0:
+        raise ValueError("arm_noise_contrast must be in [0, 1)")
+    if arm_noise_contrast and (
+        cfg.mechanism != "M0" or structural_design_overrides(cfg)
+    ):
+        raise ValueError("positive arm_noise_contrast requires the canonical M0 design")
+    problem, candidate_realized = _generate_structural_problem(
+        cfg, seed, arm_noise_contrast=arm_noise_contrast
+    )
+    return problem, candidate_realized["potential_outcomes"]
+
+
+def _generate_structural_problem(
+    cfg: StructuralDGPConfig,
+    seed: int,
+    *,
+    arm_noise_contrast: float | None = None,
+) -> tuple[SimulationProblem, dict[str, FloatArray]]:
     streams = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(5)]
     obs, obs_realized, obs_diag = _draw_source(
         streams[0], cfg.n_obs, cfg, source="obs", role="obs_train"
     )
-    rct_train, _, train_diag = _draw_source(
-        streams[1], cfg.n_rct_train, cfg, source="rct", role="rct_train"
+    rct_train, candidate_realized, train_diag = _draw_source(
+        streams[1], cfg.n_rct_train, cfg, source="rct", role="rct_train",
+        arm_noise_contrast=arm_noise_contrast,
     )
     rct_tune, _, tune_diag = _draw_source(
         streams[2], cfg.n_rct_tune, cfg, source="rct", role="rct_tune"
@@ -2080,10 +2129,13 @@ def generate_structural_problem(
         "rct_test_diagnostics": test_diag,
         "density_normalizers": normalizers,
     }
-    return SimulationProblem(
+    if arm_noise_contrast:
+        metadata["candidate_arm_noise_contrast"] = arm_noise_contrast
+    problem = SimulationProblem(
         name=cfg.name, seed=seed, obs_train=obs, rct_train=rct_train,
         rct_tune=rct_tune, rct_test=rct_test, eval_X=eval_X,
         eval_tau=eval_truth["tau_target"],
         eval_region_score=eval_truth["bias_magnitude"],
         metadata=metadata, truth=truth, target_reference=target_reference,
     )
+    return problem, candidate_realized

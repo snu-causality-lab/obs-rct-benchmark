@@ -27,7 +27,7 @@ EVALUATION_REGIONS = {
     "deficient_support": "evaluation rows whose true OBS treatment probability is "
                          f"below {ONE_SIDED_PROPENSITY} or above {1 - ONE_SIDED_PROPENSITY} (M12)",
     "obs_absent": "evaluation rows with structural truth region_score == 1; in M13 this is "
-                  "the localized region that OBS sampling avoids",
+                  "the localized region with low but positive OBS acceptance probability",
 }
 
 
@@ -54,7 +54,8 @@ def _indices(values: Any, *, size: int, n: int | None = None) -> IntArray:
 def _sample_rows(sample: SourceSample, indices: IntArray, role: str) -> SourceSample:
     return SourceSample(sample.X[indices], sample.T[indices], sample.Y[indices],
                         sample.source, role,
-                        None if sample.known_propensity is None else sample.known_propensity[indices])
+                        None if sample.known_propensity is None else sample.known_propensity[indices],
+                        policy_assigned=sample.policy_assigned)
 
 
 @dataclass(frozen=True)
@@ -114,7 +115,7 @@ class RecruitmentSession:
 
     def __init__(self, obs_train: SourceSample, pool: SourceSample, budget: int):
         _positive_integer(budget, "budget")
-        if pool.source != "rct" or budget > pool.n:
+        if pool.source != "rct" or pool.policy_assigned or budget > pool.n:
             raise ValueError("budget must fit an RCT candidate pool")
         self._obs = obs_train
         self._pool = pool

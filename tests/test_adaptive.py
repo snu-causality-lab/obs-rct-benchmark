@@ -1,7 +1,9 @@
 """Independent query/cost calculations and observed-information boundaries."""
 
+from copy import deepcopy
 from dataclasses import replace
 import json
+import math
 
 import numpy as np
 import pytest
@@ -315,3 +317,58 @@ def test_region_run_records_summarizes_and_replays(tmp_path):
     with pytest.raises(ValueError, match="region metrics"):
         replay_adaptive_records(p, [tampered], pilot_size=8, tune_size=4,
                                 evaluation_region="deficient_support")
+
+
+def test_region_resume_rejects_malformed_metrics_before_rewriting_summary(tmp_path):
+    scenario = ScenarioConfig("structural", "M12", {"n_obs": 24, "n_eval": 16})
+    c = replace(config(), scenarios=(scenario,), policies=("uniform",), budgets=(16,),
+                evaluation_regions={scenario.key: "deficient_support"})
+    run_adaptive_benchmark(c, tmp_path)
+    records_path = tmp_path/"records.jsonl"
+    original = json.loads(records_path.read_text())
+    assert 0 < original["region_metrics"]["inside"]["n_eval"] < 16
+    assert run_adaptive_benchmark(c, tmp_path, resume=True)["status"] == "complete"
+    summary = (tmp_path/"summary.json").read_text()
+
+    for update, reason in (
+        ({"n_eval": True}, "nonnegative integer"),
+        ({"n_eval": -1}, "nonnegative integer"),
+        ({"n_eval": 1.5}, "nonnegative integer"),
+        ({"n_eval": 17}, "sum to 16"),
+        ({"n_eval": 10**400}, "sum to 16"),
+        ({"n_eval": 0}, "null scores"),
+        ({"cate_mse": None}, "finite nonnegative"),
+        ({"root_pehe": -1.0}, "finite nonnegative"),
+        ({"root_pehe": True}, "finite nonnegative"),
+        ({"cate_mse": "overflowing"}, "finite nonnegative"),
+        ({"root_pehe": original["region_metrics"]["inside"]["root_pehe"] + 1}, "square root"),
+    ):
+        tampered = deepcopy(original)
+        tampered["region_metrics"]["inside"].update(update)
+        records_path.write_text(json.dumps(tampered).replace('"overflowing"', "1e309") + "\n")
+        with pytest.raises(ValueError, match=f"region metrics.*{reason}"):
+            run_adaptive_benchmark(c, tmp_path, resume=True)
+
+    tampered = deepcopy(original)
+    inside = tampered["region_metrics"]["inside"]
+    inside["cate_mse"] += 1
+    inside["root_pehe"] = math.sqrt(inside["cate_mse"])
+    records_path.write_text(json.dumps(tampered) + "\n")
+    with pytest.raises(ValueError, match="region metrics.*whole-target MSE"):
+        run_adaptive_benchmark(c, tmp_path, resume=True)
+    assert (tmp_path/"summary.json").read_text() == summary
+
+
+def test_region_resume_accepts_explicit_null_scores_for_an_empty_side(tmp_path):
+    c = replace(config(), policies=("uniform",), budgets=(16,),
+                evaluation_regions={"structural:M0": "deficient_support"})
+    run_adaptive_benchmark(c, tmp_path)
+    records_path = tmp_path/"records.jsonl"
+    row = json.loads(records_path.read_text())
+    assert row["region_metrics"]["inside"] == {"n_eval": 0, "cate_mse": None, "root_pehe": None}
+    assert run_adaptive_benchmark(c, tmp_path, resume=True)["status"] == "complete"
+
+    del row["region_metrics"]["inside"]["cate_mse"]
+    records_path.write_text(json.dumps(row) + "\n")
+    with pytest.raises(ValueError, match="region metrics.*require both scores"):
+        run_adaptive_benchmark(c, tmp_path, resume=True)
