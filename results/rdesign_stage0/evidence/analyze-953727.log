@@ -1,0 +1,6 @@
+771283f1e54fb8ca49436ebf8dd750229813eb0478a0d78ced80ce183b33b9c2  scripts/analyze_rdesign_stage0.py
+6c7679ec5c1a63ca72c17242ab63a19c40f7b148d03bdf15819c1e903acc26be  scripts/verify_rdesign_stage0.py
+5a7685e27c3c759da6024016a168f46db8e0877263ed1b1b77955f8a22d3f225  /shared/s2/lab05/sanghack/work/obsrct-rdesign-stage0-20261206-r01/code/3c909a4e54fd4180a5895ec53503494bd28f2dfa/configs/rdesign_stage0.toml
+{"decision": "positive_control_found", "missing_units": 0}
+{"pass": true, "n_checks": 6528, "n_failed": 0, "admission": "pass"}
+STAGE0_ANALYSIS_VERIFIED

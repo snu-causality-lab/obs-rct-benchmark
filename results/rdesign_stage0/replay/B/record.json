@@ -1,0 +1,140 @@
+{
+ "temperature_1.0": {
+  "rounds": [
+   {
+    "round": 1,
+    "temperature": 1.0,
+    "n_candidates": 990,
+    "n_reference": 100,
+    "same_candidates": true,
+    "raw_max_abs_diff": 0.0,
+    "score_max_abs_diff": 0.0,
+    "upstream_adapter_score_max_abs_diff": 0.0,
+    "arm_disagreements": 0,
+    "arm_ties": 0,
+    "same_positions": true,
+    "same_rows": true,
+    "same_arms": true,
+    "boundary_tie": false,
+    "softmax_concentration": {
+     "n_candidates": 990,
+     "max_over_min_probability": 1.1302087823775466,
+     "effective_candidates": 988.9039332699166,
+     "entropy_over_uniform": 0.9999196604210377,
+     "top_batch_probability_mass": 0.017075493037781397,
+     "uniform_top_batch_mass": 0.01616161616161616
+    },
+    "pass": true
+   },
+   {
+    "round": 2,
+    "temperature": 1.0,
+    "n_candidates": 974,
+    "n_reference": 100,
+    "same_candidates": true,
+    "raw_max_abs_diff": 0.0,
+    "score_max_abs_diff": 0.0,
+    "upstream_adapter_score_max_abs_diff": 0.0,
+    "arm_disagreements": 0,
+    "arm_ties": 0,
+    "same_positions": true,
+    "same_rows": true,
+    "same_arms": true,
+    "boundary_tie": false,
+    "softmax_concentration": {
+     "n_candidates": 974,
+     "max_over_min_probability": 1.0191014850188993,
+     "effective_candidates": 973.9872299417023,
+     "entropy_over_uniform": 0.9999990484889496,
+     "top_batch_probability_mass": 0.016603139671018795,
+     "uniform_top_batch_mass": 0.01642710472279261
+    },
+    "pass": true
+   },
+   {
+    "round": 3,
+    "temperature": 1.0,
+    "n_candidates": 958,
+    "n_reference": 100,
+    "same_candidates": true,
+    "raw_max_abs_diff": 0.0,
+    "score_max_abs_diff": 0.0,
+    "upstream_adapter_score_max_abs_diff": 0.0,
+    "arm_disagreements": 0,
+    "arm_ties": 0,
+    "same_positions": true,
+    "same_rows": true,
+    "same_arms": true,
+    "boundary_tie": false,
+    "softmax_concentration": {
+     "n_candidates": 958,
+     "max_over_min_probability": 1.0085443002959833,
+     "effective_candidates": 957.9960077722335,
+     "entropy_over_uniform": 0.9999996965370533,
+     "top_batch_probability_mass": 0.016775933539832047,
+     "uniform_top_batch_mass": 0.016701461377870562
+    },
+    "pass": true
+   }
+  ],
+  "stage1_cache_identical": true,
+  "pass": true
+ },
+ "temperature_0.5": {
+  "rounds": [
+   {
+    "round": 1,
+    "temperature": 0.5,
+    "n_candidates": 990,
+    "n_reference": 100,
+    "same_candidates": true,
+    "raw_max_abs_diff": 0.0,
+    "score_max_abs_diff": 0.0,
+    "upstream_adapter_score_max_abs_diff": 0.0,
+    "arm_disagreements": 0,
+    "arm_ties": 0,
+    "same_positions": true,
+    "same_rows": true,
+    "same_arms": true,
+    "boundary_tie": false,
+    "softmax_concentration": {
+     "n_candidates": 990,
+     "max_over_min_probability": 554.7913358073879,
+     "effective_candidates": 615.6004487929197,
+     "entropy_over_uniform": 0.9541032792148797,
+     "top_batch_probability_mass": 0.04172398105868981,
+     "uniform_top_batch_mass": 0.01616161616161616
+    },
+    "pass": true
+   },
+   {
+    "round": 2,
+    "temperature": 0.5,
+    "n_candidates": 974,
+    "n_reference": 100,
+    "same_candidates": true,
+    "raw_max_abs_diff": 0.0,
+    "score_max_abs_diff": 0.0,
+    "upstream_adapter_score_max_abs_diff": 0.0,
+    "arm_disagreements": 0,
+    "arm_ties": 0,
+    "same_positions": true,
+    "same_rows": true,
+    "same_arms": true,
+    "boundary_tie": false,
+    "softmax_concentration": {
+     "n_candidates": 974,
+     "max_over_min_probability": 2.455430440967147,
+     "effective_candidates": 917.1353319384106,
+     "entropy_over_uniform": 0.9953139401161126,
+     "top_batch_probability_mass": 0.022149610533035047,
+     "uniform_top_batch_mass": 0.01642710472279261
+    },
+    "pass": true
+   }
+  ],
+  "stage1_cache_identical": true,
+  "pass": true
+ },
+ "pass": true
+}

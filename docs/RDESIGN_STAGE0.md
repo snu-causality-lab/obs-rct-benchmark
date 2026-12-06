@@ -1,6 +1,6 @@
 # R-Design Stage 0: official-code preflight
 
-Status: plan, analyzer and checker fixed before the first fit (2026-12-06). This study is **preflight/exploratory, not confirmatory**. It uses fixture seeds only.
+Status: plan, analyzer and checker fixed before the first fit (2026-12-06). Run completed and verified on 2026-12-07: admission passed and a positive control was found ([results](../results/rdesign_stage0/README.md)). This study is **preflight/exploratory, not confirmatory**. It uses fixture seeds only.
 
 ## Question
 
@@ -156,6 +156,8 @@ The results directory receives the compact records.
 ## Revisions and errata
 
 - **Environment (2026-12-06, before any fit).** The first environment job (953069, commit `c6f2bd6`) installed every pin and then stopped at its import check. GPy loads its matplotlib plotting backend when imported, and none of the listed pins installed matplotlib. The authors' environment gets matplotlib through its `seaborn==0.13.2` pin, which the job now installs. `rdesign_upstream.py` also records the matplotlib version with the other packages. The rerun uses the same run directory: it completes the partly built environment, and the first commit's unpacked snapshot is left unused.
+
+- **Runs (2026-12-07, before the analysis).** The first replay (953242) and main array (953243) ran on two nodes where torch could not initialize CUDA. The main workers stopped at the CUDA guard before any unit. The replay wrote C and D3 as skipped, through a branch kept for CPU tests. Under the infrastructure rule above, a replay without CUDA is an infrastructure failure. Its records were moved out of the run's output, unread by the analysis, and both jobs were rerun with commit `3c909a4`, adding those two nodes to the excluded list. The main array used `N_TASKS=8`, `PER_GPU=2` and a three-hour limit per task. The rerun replay's C and D3 ran on CUDA. Job list: [`results/rdesign_stage0/evidence/JOBS.txt`](../results/rdesign_stage0/evidence/JOBS.txt).
 
 ## Scope
 

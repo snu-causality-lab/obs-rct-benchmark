@@ -1,0 +1,2 @@
+2026-12-07 02:56 KST: replay 953242 (b09) and main array 953243 (b09, b12) ran where torch could not initialize CUDA ("CUDA unknown error") although nvidia-smi listed the allocated RTX 3090.
+The replay recorded C and D3 as skipped (no CUDA device); the main workers stopped before any unit. Infrastructure failure under docs/RDESIGN_STAGE0.md: the records were moved here, not used, and both jobs rerun with commit 3c909a4e54fd4180a5895ec53503494bd28f2dfa, excluding b09 and b12.

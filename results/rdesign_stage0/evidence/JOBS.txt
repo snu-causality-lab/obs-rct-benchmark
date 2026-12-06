@@ -1,0 +1,10 @@
+GSDS run directory: /shared/s2/lab05/sanghack/work/obsrct-rdesign-stage0-20261206-r01 (partition P2)
+env=953069  commit c6f2bd6; stopped at the GPy import check (matplotlib not installed); no fit
+env=953076  commit 3c909a4; STAGE0_ENV_OK (b06)
+smoke=953077  commit 3c909a4; four smoke units ok, mean 132.8 s; decided: 64 seeds (b20)
+replay=953242 main=953243  commit 3c909a4; torch could not initialize CUDA on b09/b12; infrastructure failure
+  replay: C and D3 written as skipped; records moved to infra_failed/replay-953242-b09/, not analysed
+  main: every worker stopped at the CUDA guard before any unit; worker logs in infra_failed/main-953243-logs/
+replay=953555  commit 3c909a4; admission pass, CUDA (b04); submitted with b09,b12 added to --exclude
+main=953556  commit 3c909a4; N_TASKS=8 --array=0-7%4 PER_GPU=2 --time=03:00:00; 256 units (b04, b22, b29); same --exclude
+analysis=953727  commit 3c909a4; positive_control_found; checker 6528 checks, 0 failed; STAGE0_ANALYSIS_VERIFIED (b29)

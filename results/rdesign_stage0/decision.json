@@ -1,0 +1,54 @@
+{
+ "admission": "pass",
+ "missing_units": [],
+ "tsr_better_than_purerct": [
+  {
+   "mechanism": "M0",
+   "budget": 64,
+   "mean_diff": -0.6876761717283658,
+   "p_holm": 2.8988159349044314e-13
+  },
+  {
+   "mechanism": "M7",
+   "budget": 64,
+   "mean_diff": -0.5164619947125867,
+   "p_holm": 5.632391542031008e-10
+  },
+  {
+   "mechanism": "PC",
+   "budget": 64,
+   "mean_diff": -1.5470398953617805,
+   "p_holm": 1.0219671396981405e-20
+  },
+  {
+   "mechanism": "M0",
+   "budget": 128,
+   "mean_diff": -0.3522025684689135,
+   "p_holm": 1.8877457294412817e-15
+  },
+  {
+   "mechanism": "M7",
+   "budget": 128,
+   "mean_diff": -0.2233448449262398,
+   "p_holm": 2.0295563872794e-06
+  },
+  {
+   "mechanism": "PC",
+   "budget": 128,
+   "mean_diff": -1.9699728829610497,
+   "p_holm": 2.5697452887329663e-43
+  }
+ ],
+ "primary_labels": {
+  "M0@64": "better",
+  "M3@64": "not significant",
+  "M7@64": "better",
+  "PC@64": "better",
+  "M0@128": "better",
+  "M3@128": "not significant",
+  "M7@128": "better",
+  "PC@128": "better"
+ },
+ "decision": "positive_control_found",
+ "next": "write the Step 2 trust addendum protocol with these settings"
+}
