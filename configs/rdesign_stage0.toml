@@ -1,0 +1,82 @@
+# R-Design Stage 0 (preflight/exploratory, not confirmatory): docs/RDESIGN_STAGE0.md.
+# Official TSR, PureRCT and PureObs from the authors' pinned code under uniform recruitment.
+schema_version = 1
+study = "rdesign_stage0"
+label = "preflight/exploratory"
+
+[upstream]
+repository = "https://github.com/ErdunGAO/R-Design"
+commit = "4a65a15d4d5a4751bb136ffd9835587ef58e1159"
+archive_sha256 = "3109eca1892bc3b62dfc6cd3351b44fe26e59a2c5aae7c8c00adef1fba78673a"
+
+[tabpfn]
+package = "6.0.5"
+checkpoint = "tabpfn-v2.5-regressor-v2.5_default.ckpt"
+checkpoint_sha256 = "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8"
+
+[seeds]
+# Fixture seeds only (never 70000-99999). The smoke seed is read for status and timing only.
+main_start = 61000
+main_count = 64
+fallback_count = 32
+smoke = 61999
+max_mean_smoke_unit_seconds = 900
+
+[design]
+n_obs = 2048
+n_pool = 2048
+n_eval = 2048
+n_reference = 512
+pilot = 32
+budgets = [32, 64, 128]
+primary_budgets = [64, 128]
+alpha = 0.05
+crosscheck_seeds = [61000, 61001]
+
+[models.tsr]
+obs_model_name = "tabpfn"
+trial_model_name = "cmgp"
+kernel_type = "rbf"
+
+[models.purerct]
+rct_regressor = "cmgp"
+kernel_type = "rbf"
+acquisition_function = "random"
+
+[models.pureobs]
+obs_model_name = "tabpfn"
+kernel_type = "rbf"
+
+[[mechanisms]]
+id = "M0"
+kind = "structural"
+[mechanisms.parameters]
+n_rct_tune = 32
+n_rct_test = 64
+
+[[mechanisms]]
+id = "M3"
+kind = "structural"
+[mechanisms.parameters]
+n_rct_tune = 32
+n_rct_test = 64
+
+[[mechanisms]]
+id = "M7"
+kind = "structural"
+[mechanisms.parameters]
+n_rct_tune = 32
+n_rct_test = 64
+
+[[mechanisms]]
+# Positive control: the authors' released synthetic example (run_example.sh: CausalICM,
+# general mode, dim_input 6), with the trial pool and OBS sample enlarged to the v1 sizes.
+id = "PC"
+kind = "causal_icm_example"
+[mechanisms.parameters]
+dim_input = 6
+n_confounders = 2
+beta0 = -1.0
+beta1 = -1.0
+simulation_index = 1
+covariate_shift = false
