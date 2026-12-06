@@ -45,6 +45,7 @@ CHECKPOINT_SHA256 = "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261
 PACKAGES = (
     "numpy", "scipy", "pandas", "scikit-learn", "torch", "GPy", "paramz", "gpytorch",
     "linear-operator", "tabpfn", "tabpfn-common-utils", "huggingface-hub", "PyYAML",
+    "matplotlib",
 )
 
 

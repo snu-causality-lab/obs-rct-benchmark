@@ -45,8 +45,9 @@ fi
 echo "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8  $TABPFN_MODEL_CACHE_DIR/$CHECKPOINT" | sha256sum -c -
 
 # Environment: system Python 3.12, pip from the verified wheel, upstream requirements.txt pins
-# for every package the loaded classes import, plus pytest. A venv left without pip by an
-# interrupted run gets pip on the rerun.
+# for every package the loaded classes import, plus pytest. GPy loads its matplotlib plotting
+# backend on import; the authors' environment gets matplotlib through its seaborn==0.13.2 pin.
+# A venv left without pip by an interrupted run gets pip on the rerun.
 /usr/bin/python3 -c 'import sys; assert sys.version_info[:2] == (3, 12), sys.version'
 echo "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13  $PIP_WHEEL" | sha256sum -c -
 [ -x "$PY" ] || /usr/bin/python3 -m venv --without-pip "$RUN/env"
@@ -56,7 +57,7 @@ echo "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13  $PIP_WHE
   --extra-index-url https://download.pytorch.org/whl/cu121 \
   torch==2.3.1+cu121 numpy==1.26.4 scipy==1.12.0 pandas==2.2.3 scikit-learn==1.7.2 \
   GPy==1.13.2 paramz==0.9.6 gpytorch==1.14 tabpfn==6.0.5 PyYAML==6.0.2 "setuptools<70" \
-  pytest==8.4.2
+  seaborn==0.13.2 pytest==8.4.2
 "$PY" -m pip check || echo "PIP_CHECK_REPORTED_CONFLICTS"
 "$PY" -m pip freeze --all > "$RUN/environment-freeze.txt"
 "$PY" --version

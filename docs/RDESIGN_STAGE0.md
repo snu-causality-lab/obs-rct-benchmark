@@ -21,7 +21,7 @@ Stage 0 also carries out the R-Design admission that the adaptive v1 protocol re
   - **PureObs**: `PureObs` with `obs_model_name="tabpfn"`.
   - The CMGP runs exactly as written, including its output count, initialization and parameter bounds.
 - **Environment on GSDS.**
-  - Python 3.12, with the authors' `requirements.txt` pins for the packages these classes import: numpy 1.26.4, scipy 1.12.0, pandas 2.2.3, scikit-learn 1.7.2, GPy 1.13.2, gpytorch 1.14, torch 2.3.1+cu121 and tabpfn 6.0.5.
+  - Python 3.12, with the authors' `requirements.txt` pins for the packages these classes import: numpy 1.26.4, scipy 1.12.0, pandas 2.2.3, scikit-learn 1.7.2, GPy 1.13.2, gpytorch 1.14, torch 2.3.1+cu121 and tabpfn 6.0.5. GPy loads its matplotlib plotting backend on import; matplotlib comes, as in the authors' environment, through their seaborn 0.13.2 pin.
   - pip resolves the remaining dependencies, and the run records the freeze.
   - TabPFN loads only `tabpfn-v2.5-regressor-v2.5_default.ckpt` (SHA-256 `6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8`) from a run-local cache. It runs offline with telemetry disabled and keeps its state file in the run directory, on one RTX 3090 per job.
   - The environment job asserts Python 3.12, CUDA 12.1, and the 1e-8 training-diagonal jitter of GPy's exact inference, which the replay's recomputed covariance assumes.
@@ -152,6 +152,10 @@ The results directory receives the compact records.
 - **Method failures.** An exception from the authors' code, or a non-finite prediction, is kept as evidence and falls under the p = 1 rule. In the replay, a method error in C or D3 is recorded as a failed diagnostic.
 - **Infrastructure failures.** These are CUDA, cuBLAS or cuDNN errors, running out of memory, operating-system or file-system errors, and a CUDA context that fails a synchronize check. They leave no record: the worker stops with exit code 3, and the unit, or the whole replay, is rerun with the same code before any analysis.
 - **Reruns.** A unit that has a record is never rerun. A main-array rerun uses the same task count and is submitted only after the earlier array has left the queue.
+
+## Revisions and errata
+
+- **Environment (2026-12-06, before any fit).** The first environment job (953069, commit `c6f2bd6`) installed every pin and then stopped at its import check. GPy loads its matplotlib plotting backend when imported, and none of the listed pins installed matplotlib. The authors' environment gets matplotlib through its `seaborn==0.13.2` pin, which the job now installs. `rdesign_upstream.py` also records the matplotlib version with the other packages. The rerun uses the same run directory: it completes the partly built environment, and the first commit's unpacked snapshot is left unused.
 
 ## Scope
 
