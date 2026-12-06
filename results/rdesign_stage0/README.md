@@ -56,7 +56,7 @@ Three observations bear on how V1 runs R-Design:
 
 1. **Temperature 1 is close to uniform sampling.** On the V1-sized D3 pools, the softmax over raw R-EPIG-τ scores is essentially uniform at temperature 1. The maximum-to-minimum probability ratio is 1.00 on M3 and 1.02 on PC, and the effective number of candidates is about 2,016 of 2,016. At temperature 0.5 it concentrates on PC (ratio 668, about 476 effective candidates).
 2. **The M3 replay pool gives flat scores.** After the 32-row pilot, the residual GP's fitted signal is negligible: posterior cross-covariances are about 2e-9, against noise variances 2.0 and 2.8 (training condition number 1.39). Every candidate's R-EPIG-τ score is numerically zero and identical across all 2,016 candidates: 2.1e-13 for control and 1.6e-13 for treatment. The softmax is therefore uniform at either temperature.
-3. **The arm then rests on rounding.** The authors' arm rule `scores1 > scores0` compares two numerically zero values. On this pool it recommends control for every candidate, so R-Design would buy only control units in such a batch.
+3. **The arm is then set by the fitted noise.** The authors' arm rule `scores1 > scores0` compares two numerically negligible scores. They are still distinct in float64, and with the residual signal gone each depends mainly on its arm's fitted noise variance. Control's is lower (2.0 against 2.8), so on this pool the rule recommends control for every candidate, and R-Design would buy only control units in such a batch. (Corrected 2026-12-07: an earlier version of this note attributed the arm choice to rounding.)
 
 ## Checks and records
 
