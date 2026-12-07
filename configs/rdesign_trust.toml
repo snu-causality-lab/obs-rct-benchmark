@@ -1,0 +1,109 @@
+# R-Design trust addendum (Step 2): docs/RDESIGN_TRUST.md.
+# Five recruitment arms (uniform, the authors' R-Design, a zero-offset CMGP and two trust
+# models) from one shared pilot to 128 labels; four final estimators on every trajectory.
+schema_version = 1
+study = "rdesign_trust"
+label = "confirmatory for Q1 and Q2 on these synthetic mechanisms; other families exploratory"
+
+[upstream]
+repository = "https://github.com/ErdunGAO/R-Design"
+commit = "4a65a15d4d5a4751bb136ffd9835587ef58e1159"
+archive_sha256 = "3109eca1892bc3b62dfc6cd3351b44fe26e59a2c5aae7c8c00adef1fba78673a"
+
+[tabpfn]
+package = "6.0.5"
+checkpoint = "tabpfn-v2.5-regressor-v2.5_default.ckpt"
+checkpoint_sha256 = "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8"
+
+[seeds]
+# Fresh fixture seeds (never 70000-99999, never Stage 0's 61000-61063 or 61999).
+# The smoke seed runs admission, L1 and the smoke trajectories; its MSEs are never read.
+main_start = 62000
+main_count = 64
+fallback_count = 32
+smoke = 62999
+checker_score_seeds = [62000, 62001, 62002, 62003]
+max_mean_smoke_mechanism_seconds = 1200
+
+[design]
+n_obs = 2048
+n_pool = 2048
+n_eval = 2048
+n_reference = 512
+pilot = 32
+batch = 16
+n_batches = 6
+budgets = [64, 128]
+arms = ["uniform", "rdesign", "rdesign_zero_offset", "rdesign_trust_gauss", "rdesign_trust_bma"]
+flat_span = 1e-12
+flat_max = 1e-10
+near_tie = 1e-12
+alpha = 0.05
+
+[admission]
+# The uniform trajectory at the smoke seed; L1 runs on every mechanism.
+mechanisms = ["PC", "M3", "M7"]
+
+[streams]
+# SeedSequence(seed, spawn_key=(0x52445330, k, ...)).
+order = 1
+pc_arms = 2
+pc_eval = 3
+pc_reference = 4
+admission_candidates = 11
+l1 = 12
+checker_candidates = 13
+
+[v1]
+# The V1 commit that binds V1's R-Design temperature; empty while unbound, and then the
+# sealing rule applies. After the freeze only this quoted value may change
+# (docs/RDESIGN_TRUST.md, Sequencing with V1).
+temperature_commit = ""
+
+[models.tsr]
+obs_model_name = "tabpfn"
+trial_model_name = "cmgp"
+kernel_type = "rbf"
+
+[models.purerct]
+rct_regressor = "cmgp"
+kernel_type = "rbf"
+acquisition_function = "random"
+
+[models.pureobs]
+obs_model_name = "tabpfn"
+kernel_type = "rbf"
+
+[[mechanisms]]
+id = "M0"
+kind = "structural"
+[mechanisms.parameters]
+n_rct_tune = 32
+n_rct_test = 64
+
+[[mechanisms]]
+id = "M3"
+kind = "structural"
+[mechanisms.parameters]
+n_rct_tune = 32
+n_rct_test = 64
+
+[[mechanisms]]
+id = "M7"
+kind = "structural"
+[mechanisms.parameters]
+n_rct_tune = 32
+n_rct_test = 64
+
+[[mechanisms]]
+# Primary positive control: the authors' released synthetic example (run_example.sh:
+# CausalICM, general mode, dim_input 6), with the pool and OBS sample at the v1 sizes.
+id = "PC"
+kind = "causal_icm_example"
+[mechanisms.parameters]
+dim_input = 6
+n_confounders = 2
+beta0 = -1.0
+beta1 = -1.0
+simulation_index = 1
+covariate_shift = false
