@@ -1,0 +1,6 @@
+ad3f815cb8a96ff4307ddcb14217e0848510680ffa37f995eb7c5d1c1832a2af  scripts/analyze_rdesign_trust.py
+967882468302913a4237212289a2d7f2dbac259cc1974141e75702e52822bf11  scripts/verify_rdesign_trust.py
+e853a0b3287d700506d7d7c44fd344213ed30d15d11937dbfd14922ee22ad4a3  /mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01/code/7736966e5ca46cd2618b4965db1e327ff1440bdb/configs/rdesign_trust.toml
+{"admission": "pass", "units_found": 256, "missing_units": 0, "sealed": true, "label_counts": {"Q1": {"better": 3, "inconclusive": 12, "worse": 1}, "Q2": {"holm_sealed": 4}, "S1": {"holm_sealed": 2}, "S2": {"holm_sealed": 2}, "S3": {"holm_sealed": 4}, "S4": {"better": 12, "inconclusive": 4}, "S5": {"holm_sealed": 4}, "S6": {"better": 3, "inconclusive": 9, "negligible": 1, "worse": 3}, "S6_descriptive": {"descriptive": 16}}}
+{"pass": true, "n_checks": 8848, "n_failed": 0, "n_inconclusive": 27, "admission": "pass"}
+TRUST_ANALYSIS_VERIFIED

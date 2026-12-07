@@ -1,0 +1,286 @@
+{
+ "pass": true,
+ "n_checks": 8848,
+ "n_failed": 0,
+ "passed_by_kind": {
+  "admission": 8,
+  "analysis": 19,
+  "binding": 22,
+  "data": 512,
+  "estimate": 2816,
+  "l1": 6,
+  "score": 64,
+  "sealing": 13,
+  "seeds": 260,
+  "smoke": 8,
+  "trajectory": 1536,
+  "trust": 3584
+ },
+ "n_inconclusive": 27,
+ "inconclusive": [
+  {
+   "kind": "score",
+   "check": "score: M0:62000 rdesign",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000583); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62000 rdesign_trust_gauss",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000583); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62000 rdesign_trust_bma",
+   "detail": "batch 6: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 1.19e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62001 rdesign_trust_gauss",
+   "detail": "batch 4: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000402); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62001 rdesign_trust_gauss",
+   "detail": "batch 6: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000593); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62002 rdesign",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 2.23e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62002 rdesign",
+   "detail": "batch 5: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 6.5e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62002 rdesign",
+   "detail": "batch 6: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 7.79e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62002 rdesign_trust_gauss",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 2.31e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62002 rdesign_trust_gauss",
+   "detail": "batch 5: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 6.5e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62002 rdesign_trust_gauss",
+   "detail": "batch 6: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 6.82e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62003 rdesign",
+   "detail": "batch 1: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000296); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62003 rdesign",
+   "detail": "batch 2: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 1.26e-07); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62003 rdesign_trust_gauss",
+   "detail": "batch 1: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000299); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M0:62003 rdesign_trust_gauss",
+   "detail": "batch 2: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 1.27e-07); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M3:62001 rdesign",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 6.68e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M3:62001 rdesign_trust_gauss",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 5.78e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M3:62003 rdesign",
+   "detail": "batch 4: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 3.02e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign",
+   "detail": "batch 2: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 6.35e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 3.95e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign",
+   "detail": "batch 4: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 4.06e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign",
+   "detail": "batch 5: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.00022); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign",
+   "detail": "batch 6: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 9.94e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign_trust_gauss",
+   "detail": "batch 2: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 5.45e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign_trust_gauss",
+   "detail": "batch 3: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 3.52e-05); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign_trust_gauss",
+   "detail": "batch 4: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 4.26e-06); flat batch",
+   "sealed": false
+  },
+  {
+   "kind": "score",
+   "check": "score: M7:62003 rdesign_trust_gauss",
+   "detail": "batch 5: per-arm scores of 8 stream-13 candidates differ from the rebuilt covariance on the float32 reference (relative 0.000219); flat batch",
+   "sealed": false
+  }
+ ],
+ "n_not_re_derived": 4,
+ "not_re_derived": [
+  {
+   "kind": "l1",
+   "check": "l1: M0 re-derived from l1.npz and stream 12",
+   "detail": "L1 M0: the sentinels of (c) and (d) leave no trace in the record unless one raised; that they raise on any use is not re-derived",
+   "sealed": false
+  },
+  {
+   "kind": "l1",
+   "check": "l1: M3 re-derived from l1.npz and stream 12",
+   "detail": "L1 M3: the sentinels of (c) and (d) leave no trace in the record unless one raised; that they raise on any use is not re-derived",
+   "sealed": false
+  },
+  {
+   "kind": "l1",
+   "check": "l1: M7 re-derived from l1.npz and stream 12",
+   "detail": "L1 M7: the sentinels of (c) and (d) leave no trace in the record unless one raised; that they raise on any use is not re-derived",
+   "sealed": false
+  },
+  {
+   "kind": "l1",
+   "check": "l1: PC re-derived from l1.npz and stream 12",
+   "detail": "L1 PC: the sentinels of (c) and (d) leave no trace in the record unless one raised; that they raise on any use is not re-derived",
+   "sealed": false
+  }
+ ],
+ "admission_re_derived": {
+  "admission": "pass",
+  "recorded": "pass",
+  "l1": true,
+  "pc_inconclusive": []
+ },
+ "seeds": [
+  62000,
+  62001,
+  62002,
+  62003,
+  62004,
+  62005,
+  62006,
+  62007,
+  62008,
+  62009,
+  62010,
+  62011,
+  62012,
+  62013,
+  62014,
+  62015,
+  62016,
+  62017,
+  62018,
+  62019,
+  62020,
+  62021,
+  62022,
+  62023,
+  62024,
+  62025,
+  62026,
+  62027,
+  62028,
+  62029,
+  62030,
+  62031,
+  62032,
+  62033,
+  62034,
+  62035,
+  62036,
+  62037,
+  62038,
+  62039,
+  62040,
+  62041,
+  62042,
+  62043,
+  62044,
+  62045,
+  62046,
+  62047,
+  62048,
+  62049,
+  62050,
+  62051,
+  62052,
+  62053,
+  62054,
+  62055,
+  62056,
+  62057,
+  62058,
+  62059,
+  62060,
+  62061,
+  62062,
+  62063
+ ],
+ "units_checked": 256,
+ "failed": [],
+ "redacted_details": 0
+}

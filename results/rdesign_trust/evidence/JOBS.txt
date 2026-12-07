@@ -1,0 +1,7 @@
+Lab cluster run directory: /mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01 (partition 24gb, RTX A5000)
+Before the freeze: lab development jobs 135380 (environment), 135382, 135383 and 135389 ran in /mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-devtest-20261207 on development seeds 62400, 62401 and 62500; GSDS development job 954078 was cancelled when compute moved to the lab cluster. No study seed ran there, and no development output is analysed.
+env=135390  commit 7736966; TRUST_ENV_OK; package freeze equals Stage 0's except the pip wheel path (same hash); 161 tests passed (comfortable, 13 min 28 s)
+smoke=135391  commit 7736966; admission pass, L1 pass; 20 smoke trajectories complete, mean unit 137.9 s; decided: 64 seeds (comfortable, 15 min 36 s)
+main=135392  commit 7736966; N_TASKS=16 --array=0-15%7 --time=02:00:00, 1 GPU and 4 workers per task; 256 units; tasks 2-9 and 12-15 on compact (about 12 min each), tasks 0, 1, 10 and 11 on comfortable (about 24 min each)
+analysis=135393  commit 7736966; admission pass, 256 of 256 units, sealed; checker 8848 checks, 0 failed; TRUST_ANALYSIS_VERIFIED (comfortable, 1 min 54 s)
+smoke-135391.filtered.log is logs/rdtr-smoke-135391.out without GPy's "reconstraining parameters" lines; the full log's checksum is in SHA256SUMS.

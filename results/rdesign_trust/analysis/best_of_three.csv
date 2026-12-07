@@ -1,0 +1,17 @@
+mechanism,arm,budget,n_expected,n_complete,best_tsr,best_purerct,best_pureobs,n_tied
+M0,uniform,64,64,64,12,0,52,0
+M0,uniform,128,64,64,19,0,45,0
+M3,uniform,64,64,64,23,31,10,0
+M3,uniform,128,64,64,19,42,3,0
+M7,uniform,64,64,64,24,2,38,0
+M7,uniform,128,64,64,32,5,27,0
+PC,uniform,64,64,64,62,2,0,0
+PC,uniform,128,64,64,64,0,0,0
+PC,rdesign,64,64,64,58,6,0,0
+PC,rdesign,128,64,64,61,3,0,0
+PC,rdesign_zero_offset,64,64,64,56,8,0,0
+PC,rdesign_zero_offset,128,64,64,62,2,0,0
+PC,rdesign_trust_gauss,64,64,64,60,4,0,0
+PC,rdesign_trust_gauss,128,64,64,62,2,0,0
+PC,rdesign_trust_bma,64,64,64,56,8,0,0
+PC,rdesign_trust_bma,128,64,64,63,1,0,0

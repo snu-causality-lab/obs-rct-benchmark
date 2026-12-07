@@ -1,0 +1,44 @@
+NVIDIA RTX A5000, 23028 MiB, 580.178.04
+/mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01/upstream/src/library/acquisitions.py:669: SyntaxWarning: invalid escape sequence '\s'
+  """
+{
+ "admission": "pass",
+ "verdicts": {
+  "PC": {
+   "pass": true,
+   "inconclusive": []
+  },
+  "M3": {
+   "pass": true,
+   "inconclusive": []
+  },
+  "M7": {
+   "pass": true,
+   "inconclusive": []
+  }
+ },
+ "l1": {
+  "M0": true,
+  "M3": true,
+  "M7": true,
+  "PC": true
+ }
+}
+/mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01/upstream/src/library/acquisitions.py:669: SyntaxWarning: invalid escape sequence '\s'
+  """
+done M0 62999 138.3s {'uniform': 'complete', 'rdesign': 'complete', 'rdesign_zero_offset': 'complete', 'rdesign_trust_gauss': 'complete', 'rdesign_trust_bma': 'complete'}
+done M3 62999 135.3s {'uniform': 'complete', 'rdesign': 'complete', 'rdesign_zero_offset': 'complete', 'rdesign_trust_gauss': 'complete', 'rdesign_trust_bma': 'complete'}
+done M7 62999 139.0s {'uniform': 'complete', 'rdesign': 'complete', 'rdesign_zero_offset': 'complete', 'rdesign_trust_gauss': 'complete', 'rdesign_trust_bma': 'complete'}
+done PC 62999 139.0s {'uniform': 'complete', 'rdesign': 'complete', 'rdesign_zero_offset': 'complete', 'rdesign_trust_gauss': 'complete', 'rdesign_trust_bma': 'complete'}
+{
+ "status": "decided",
+ "rule": "mean smoke seconds per mechanism <= 1200 -> 64 seeds, else 32",
+ "smoke_unit_seconds": {
+  "M0": 138.32043925099424,
+  "M3": 135.31780396797694,
+  "M7": 138.98160793900024,
+  "PC": 139.00655830602045
+ },
+ "mean_smoke_unit_seconds": 137.90660236599797
+}
+admission rc=0 smoke rc=0 decide rc=0

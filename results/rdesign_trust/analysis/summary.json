@@ -1,0 +1,206 @@
+{
+ "schema": "rdesign_trust_analysis_v1",
+ "alpha": 0.05,
+ "admission": "pass",
+ "admission_verdicts": {
+  "PC": true,
+  "M3": true,
+  "M7": true
+ },
+ "pc_inconclusive": [],
+ "l1": {
+  "M0": true,
+  "M3": true,
+  "M7": true,
+  "PC": true
+ },
+ "seed_rule": "mean smoke seconds per mechanism <= 1200 -> 64 seeds, else 32",
+ "mean_smoke_unit_seconds": 137.90660236599797,
+ "seeds": [
+  62000,
+  62001,
+  62002,
+  62003,
+  62004,
+  62005,
+  62006,
+  62007,
+  62008,
+  62009,
+  62010,
+  62011,
+  62012,
+  62013,
+  62014,
+  62015,
+  62016,
+  62017,
+  62018,
+  62019,
+  62020,
+  62021,
+  62022,
+  62023,
+  62024,
+  62025,
+  62026,
+  62027,
+  62028,
+  62029,
+  62030,
+  62031,
+  62032,
+  62033,
+  62034,
+  62035,
+  62036,
+  62037,
+  62038,
+  62039,
+  62040,
+  62041,
+  62042,
+  62043,
+  62044,
+  62045,
+  62046,
+  62047,
+  62048,
+  62049,
+  62050,
+  62051,
+  62052,
+  62053,
+  62054,
+  62055,
+  62056,
+  62057,
+  62058,
+  62059,
+  62060,
+  62061,
+  62062,
+  62063
+ ],
+ "n_seeds": 64,
+ "units_expected": 256,
+ "units_found": 256,
+ "missing_units": [],
+ "failed_trajectories": {
+  "M0": {
+   "uniform": 0,
+   "rdesign": 0,
+   "rdesign_zero_offset": 0,
+   "rdesign_trust_gauss": 0,
+   "rdesign_trust_bma": 0
+  },
+  "M3": {
+   "uniform": 0,
+   "rdesign": 0,
+   "rdesign_zero_offset": 0,
+   "rdesign_trust_gauss": 0,
+   "rdesign_trust_bma": 0
+  },
+  "M7": {
+   "uniform": 0,
+   "rdesign": 0,
+   "rdesign_zero_offset": 0,
+   "rdesign_trust_gauss": 0,
+   "rdesign_trust_bma": 0
+  },
+  "PC": {
+   "uniform": 0,
+   "rdesign": 0,
+   "rdesign_zero_offset": 0,
+   "rdesign_trust_gauss": 0,
+   "rdesign_trust_bma": 0
+  }
+ },
+ "sealing": {
+  "sealed": true,
+  "temperature_commit": "",
+  "sealed_dir": "sealed",
+  "sealed_mechanisms": [
+   "M0",
+   "M3",
+   "M7"
+  ],
+  "sealed_arms": [
+   "rdesign",
+   "rdesign_zero_offset",
+   "rdesign_trust_gauss",
+   "rdesign_trust_bma"
+  ],
+  "families_with_sealed_conditions": [
+   "Q2",
+   "S1",
+   "S2",
+   "S3",
+   "S5"
+  ]
+ },
+ "label_counts": {
+  "Q1": {
+   "better": 3,
+   "inconclusive": 12,
+   "worse": 1
+  },
+  "Q2": {
+   "holm_sealed": 4
+  },
+  "S1": {
+   "holm_sealed": 2
+  },
+  "S2": {
+   "holm_sealed": 2
+  },
+  "S3": {
+   "holm_sealed": 4
+  },
+  "S4": {
+   "better": 12,
+   "inconclusive": 4
+  },
+  "S5": {
+   "holm_sealed": 4
+  },
+  "S6": {
+   "better": 3,
+   "inconclusive": 9,
+   "negligible": 1,
+   "worse": 3
+  },
+  "S6_descriptive": {
+   "descriptive": 16
+  }
+ },
+ "bias_region_boundary_ties": 0,
+ "identity": {
+  "config_sha256": [
+   "e853a0b3287d700506d7d7c44fd344213ed30d15d11937dbfd14922ee22ad4a3"
+  ],
+  "config_file_sha256": "e853a0b3287d700506d7d7c44fd344213ed30d15d11937dbfd14922ee22ad4a3",
+  "analyzer_sha256": "ad3f815cb8a96ff4307ddcb14217e0848510680ffa37f995eb7c5d1c1832a2af",
+  "analyzer_sha256_recorded": [
+   "ad3f815cb8a96ff4307ddcb14217e0848510680ffa37f995eb7c5d1c1832a2af"
+  ],
+  "analyzer_matches_records": true
+ },
+ "files": [
+  "scores.csv",
+  "cells.csv",
+  "contrasts.csv",
+  "batch_flags.csv",
+  "bias_regions.csv",
+  "batches.csv",
+  "final_fits.csv",
+  "trust_shares.csv",
+  "frozen_overlap.csv",
+  "bias_region_cells.csv",
+  "best_of_three.csv",
+  "pilot_flat_split.csv",
+  "runtime.csv",
+  "summary.json",
+  "SUMMARY.md"
+ ]
+}
