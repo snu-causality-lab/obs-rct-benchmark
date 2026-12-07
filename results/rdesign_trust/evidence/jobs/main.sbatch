@@ -5,8 +5,8 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --time=12:00:00
-#SBATCH --chdir=/mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01
-#SBATCH --output=/mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01/logs/%x-%A_%a.out
+#SBATCH --chdir=<lab-projects>/obsrct-rdesign-trust-20261207-r01
+#SBATCH --output=<lab-projects>/obsrct-rdesign-trust-20261207-r01/logs/%x-%A_%a.out
 #SBATCH --comment=guide:lab-guide-20261115
 # Usage: CODE_ID=<full 40-character commit SHA> N_TASKS=<n> sbatch --export=ALL \
 #   --array=0-<n-1>%<m> [--time=HH:MM:SS, set from the smoke timing] jobs/main.sbatch

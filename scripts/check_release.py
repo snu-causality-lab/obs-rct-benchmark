@@ -35,7 +35,11 @@ PUBLIC_SCRIPT_MODULES = {"native_panel_data", "run_native_panel", "verify_native
                          "analyze_v1_core", "make_v1_wave2_configs",
                          "make_stress_configs", "analyze_stress", "analyze_v1_wave2",
                          "make_stress_wave2_configs", "verify_v1_wave2",
-                         "make_icm_selected_configs", "analyze_icm_selected", "verify_icm_selected"}
+                         "make_icm_selected_configs", "analyze_icm_selected", "verify_icm_selected",
+                         "rdesign_upstream", "rdesign_stage0_run", "rdesign_stage0_replay",
+                         "analyze_rdesign_stage0", "verify_rdesign_stage0", "rdesign_trust_models",
+                         "rdesign_trust_run", "rdesign_trust_admission", "analyze_rdesign_trust",
+                         "verify_rdesign_trust"}
 
 
 def candidate_files():

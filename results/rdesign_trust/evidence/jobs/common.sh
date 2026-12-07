@@ -2,7 +2,7 @@
 # Needs CODE_ID: the full 40-character commit SHA whose snapshot is $RUN/code/$CODE_ID.
 set -uo pipefail
 [[ "${CODE_ID:-}" =~ ^[0-9a-f]{40}$ ]] || { echo "CODE_ID must be a full 40-character commit SHA"; exit 2; }
-W=/mnt/nfs/colossal/sanghack/projects   # the lab cluster's NFS (docs/RDESIGN_TRUST.md)
+W=<lab-projects>   # the lab cluster's NFS (docs/RDESIGN_TRUST.md)
 export RUN=$W/obsrct-rdesign-trust-20261207-r01
 export INPUTS=$W/rdesign-trust-inputs-20261207   # pinned upstream archive, pip wheel, checkpoint
 export CODE=$RUN/code/$CODE_ID

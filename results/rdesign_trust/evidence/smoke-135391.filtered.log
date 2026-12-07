@@ -1,5 +1,5 @@
 NVIDIA RTX A5000, 23028 MiB, 580.178.04
-/mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01/upstream/src/library/acquisitions.py:669: SyntaxWarning: invalid escape sequence '\s'
+<lab-projects>/obsrct-rdesign-trust-20261207-r01/upstream/src/library/acquisitions.py:669: SyntaxWarning: invalid escape sequence '\s'
   """
 {
  "admission": "pass",
@@ -24,7 +24,7 @@ NVIDIA RTX A5000, 23028 MiB, 580.178.04
   "PC": true
  }
 }
-/mnt/nfs/colossal/sanghack/projects/obsrct-rdesign-trust-20261207-r01/upstream/src/library/acquisitions.py:669: SyntaxWarning: invalid escape sequence '\s'
+<lab-projects>/obsrct-rdesign-trust-20261207-r01/upstream/src/library/acquisitions.py:669: SyntaxWarning: invalid escape sequence '\s'
   """
 done M0 62999 138.3s {'uniform': 'complete', 'rdesign': 'complete', 'rdesign_zero_offset': 'complete', 'rdesign_trust_gauss': 'complete', 'rdesign_trust_bma': 'complete'}
 done M3 62999 135.3s {'uniform': 'complete', 'rdesign': 'complete', 'rdesign_zero_offset': 'complete', 'rdesign_trust_gauss': 'complete', 'rdesign_trust_bma': 'complete'}

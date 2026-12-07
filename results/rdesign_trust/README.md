@@ -184,6 +184,7 @@ Every check passed. The checker also recorded two kinds of note:
 - **Here:** the open analysis outputs, the admission JSON, the four smoke records and the seed decision.
 - **Run directory only:** the unit records, the admission arrays (`.npz`), `batches.csv`, `final_fits.csv` and `bias_regions.csv`. Their checksums are in SHA256SUMS, which lists every retained run file except `out/analysis/sealed/summary.json` ([Sealed results](#sealed-results)).
 - The smoke log here omits GPy's repeated "reconstraining parameters" lines.
+- The evidence copies here write the lab cluster's NFS projects directory as `<lab-projects>`. The run directory keeps the files as run, and SHA256SUMS lists the checksums of those originals.
 
 ## Sealed results
 
