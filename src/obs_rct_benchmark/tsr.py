@@ -393,7 +393,7 @@ class TwoStageResidual:
         del seed  # predictions are deterministic by construction; see module docstring
         use_obs, use_rct = _COMPONENTS[self.component]
         eval_X = np.asarray(eval_X, dtype=float)
-        prediction = np.zeros(len(eval_X))
+        stage1 = gp = None
         info: dict[str, Any] = {"component": self.component}
         rct = training.rct_train
         target = np.asarray(rct.Y, dtype=float)
@@ -409,13 +409,16 @@ class TwoStageResidual:
                 import torch
 
                 info["stage1_gpu"] = torch.cuda.get_device_name(0)
-            prediction = prediction + stage1.tau(eval_X)
             if use_rct:
                 target = target - stage1.mu(rct.X, rct.T)
         if use_rct:
             gp = LMCGP(maxiter=self.gp_maxiter).fit(rct.X, rct.T, target)
             info.update(gp_converged=gp.converged, gp_nlml=gp.nlml, gp_iterations=gp.iterations)
-            prediction = prediction + gp.tau_mean(eval_X)
+        prediction = np.zeros(len(eval_X))
+        if stage1 is not None:
+            prediction += stage1.tau(eval_X)
+        if gp is not None:
+            prediction += gp.tau_mean(eval_X)
         self.fit_info_ = info
         return np.asarray(prediction, dtype=float)
 

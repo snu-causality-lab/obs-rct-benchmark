@@ -115,6 +115,31 @@ def test_tsr_is_obs_offset_plus_residual_gp_and_controls_differ_in_one_part(fake
     assert fake_stage1.fits == 1  # one Stage 1 fit shared by TSR, OBS-only and the check above
 
 
+def test_tsr_fits_paid_residuals_before_querying_scoring_covariates(monkeypatch, fake_stage1):
+    view = _view(n_rct=8)
+    calls = []
+    original_fit, original_tau = tsr.LMCGP.fit, tsr.Stage1.tau
+
+    def fit(model, X, T, residuals):
+        calls.append(("fit", residuals.copy()))
+        return original_fit(model, X, T, residuals)
+
+    def tau(stage1, X):
+        calls.append(("predict", X.copy()))
+        return original_tau(stage1, X)
+
+    monkeypatch.setattr(tsr.LMCGP, "fit", fit)
+    monkeypatch.setattr(tsr.Stage1, "tau", tau)
+    probe = np.array([[0.7, -0.6, 0.5]])
+    other = np.vstack((probe, [4.0, 3.0, 2.0]))
+    estimator = methods.make_method("tsr_tabpfn_lmcgp")
+    a = estimator.fit_predict(view, probe, seed=0)
+    b = estimator.fit_predict(view, other, seed=0)
+    assert [label for label, _ in calls] == ["fit", "predict", "fit", "predict"]
+    np.testing.assert_array_equal(calls[0][1], calls[2][1])
+    np.testing.assert_allclose(a, b[:1], rtol=0, atol=1e-12)
+
+
 def test_predictions_ignore_seed_tuning_rows_and_target_reference(fake_stage1):
     ev = np.random.default_rng(4).normal(size=(12, 3))
     for name in ("tsr_tabpfn_lmcgp", "lmcgp_rct_only", "tabpfn_obs_only"):

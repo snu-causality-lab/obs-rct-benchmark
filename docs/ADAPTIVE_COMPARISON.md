@@ -72,10 +72,29 @@ python scripts/replay_abc3_acquisition.py path/to/ActiveBayesianCausal
 
 Both fixture configurations use seed 92001. They check execution, budget
 accounting and scoring. The [V1 comparison configuration](../configs/adaptive_comparison_v1.toml)
-expresses the prespecified 4,608 trajectories and 47,616 final fits. For sharding,
-`--case` and `--seed` select only cases and seeds present in the configuration.
-Reports record the resolved selection, the file hash and source/runtime
-identities. The V1 run requires a separate scale preflight and independent
-validation of the paired-test analysis before its scores are opened. The
+expresses the prespecified 4,608 trajectories and 47,616 final fits. For a
+single-case, single-seed shard, use `--case` and `--seed` to select a configured
+case and seed. Reports record the resolved selection, configuration hash and
+source and runtime identities.
+
+V1 combines author R-Design on TabPFN 6.0.5 and the common
+`tsr_tabpfn_v25` recipe on TabPFN 10.0.0. Launch the runner from the author
+environment and set `--tsr-python` to the Python executable in the separate
+10.0.0 environment. Set `OBS_RCT_TABPFN_WEIGHTS_DIR` for that recipe and
+`CORNET_SOURCE` to the clean pinned CorNet checkout. The common estimator
+process receives the purchased training and tuning rows, OBS training data and
+prediction covariates. The runner checks the child's source and checkpoint hashes
+and the child's runtime version. Run both environments on a CUDA node.
+
+After all terminal shards are present, analyze them with
+`python -m obs_rct_benchmark.adaptive_v1_analysis --config configs/adaptive_comparison_v1.toml --runs shards/*.json --output analysis.json`.
+The analyzer authenticates the requested scope, statuses and shard identities
+before reading the MSEs. It recomputes MSE from retained predictions and truth,
+pairs seeds, and applies Holm separately to each of the 26 comparisons. Recheck
+the paired analysis on independent fixture data with
+`python scripts/verify_adaptive_v1_analysis.py`.
+
+Scale preflight uses developer seeds and reports resource and completion
+diagnostics. The fixture seed sets are disjoint from the V1 seeds. The
 development matrices include additional policies and data-generating mechanisms
 beyond the six policies in the V1 configuration.

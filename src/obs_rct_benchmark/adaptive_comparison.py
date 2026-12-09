@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass, field, fields, replace
 import hashlib
 import json
@@ -238,10 +239,12 @@ def _final_predict(name, training, eval_X, pool_X, seed, rdesign, **options):
 
 
 def compare_problem(problem: SimulationProblem, outcomes, *, config: ComparisonConfig,
-                    case: str, seed: int, rdesign: RDesignRuntime | None = None) -> tuple[list, list]:
+                    case: str, seed: int, rdesign: RDesignRuntime | None = None,
+                    tsr_worker=None) -> tuple[list, list]:
     """Score charged prefixes of each policy trajectory on a shared hidden sample."""
     mechanism, _, region = CASES[case]
     pool = problem.rct_train.X
+    pool_scale = pool.std(axis=0)
     reference = problem.target_reference
     if reference is None or len(pool) != config.pool_size:
         raise ValueError("comparison requires the configured pool and an independent target reference")
@@ -299,6 +302,11 @@ def compare_problem(problem: SimulationProblem, outcomes, *, config: ComparisonC
             assert sample is not None
             arms = sample.T.astype(int)
             positive = sample.X[:, 0] >= 0.0
+            imbalance = None
+            if np.unique(arms).size == 2:
+                difference = sample.X[arms == 1].mean(axis=0) - sample.X[arms == 0].mean(axis=0)
+                imbalance = np.divide(difference, pool_scale, out=np.zeros_like(difference),
+                                      where=pool_scale > 0).tolist()
             key = {"case": case, "seed": seed, "policy": policy, "budget": budget}
             acquisition = {
                 **key, "status": "complete" if failure is None else "failed",
@@ -307,6 +315,7 @@ def compare_problem(problem: SimulationProblem, outcomes, *, config: ComparisonC
                 "known_propensity": [0.5 if randomized else None for randomized in view.randomized],
                 "acquisition_rounds": list(round_history), "diagnostics": list(diagnostics),
                 "elapsed_seconds": acquisition_seconds,
+                "standardized_arm_mean_difference": imbalance,
                 "arm_counts_by_sign": {
                     "negative": np.bincount(arms[~positive], minlength=2).tolist(),
                     "nonnegative": np.bincount(arms[positive], minlength=2).tolist(),
@@ -324,9 +333,14 @@ def compare_problem(problem: SimulationProblem, outcomes, *, config: ComparisonC
                 start = perf_counter()
                 try:
                     training = _training_prefix(problem, view, config.tune_size)
-                    prediction = _final_predict(estimator, training, problem.eval_X, pool,
-                                                seed_for(f"{estimator}/{budget}"), rdesign,
-                                                **config.method_options.get(estimator, {}))
+                    fit_seed = seed_for(f"{estimator}/{budget}")
+                    options = config.method_options.get(estimator, {})
+                    if tsr_worker is not None and estimator == "tsr_tabpfn_v25":
+                        prediction = tsr_worker.fit_predict(training, problem.eval_X,
+                                                            seed=fit_seed, options=options)
+                    else:
+                        prediction = _final_predict(estimator, training, problem.eval_X, pool,
+                                                    fit_seed, rdesign, **options)
                     fit["metrics"] = cate_metrics(prediction, problem.eval_tau)
                     if region is not None:
                         fit["region_metrics"] = region_metrics(prediction, problem, region)
@@ -339,11 +353,15 @@ def compare_problem(problem: SimulationProblem, outcomes, *, config: ComparisonC
     return acquisitions, fits
 
 
-def run_comparison(config: ComparisonConfig, rdesign: RDesignRuntime | None = None) -> dict:
+def run_comparison(config: ComparisonConfig, rdesign: RDesignRuntime | None = None,
+                   *, tsr_worker=None) -> dict:
     estimators = tuple(sorted({method for policy in config.policies
                                for method in config.estimators_for(policy)
                                if method not in NATIVE_ESTIMATORS}))
+    source = source_provenance()
     external = external_method_provenance(estimators)
+    if tsr_worker is not None:
+        external["tsr_tabpfn_v25"] = tsr_worker.provenance
     acquisitions, fits, eval_truth = [], [], []
     for case in config.cases:
         mechanism, noise_contrast, _ = CASES[case]
@@ -357,6 +375,7 @@ def run_comparison(config: ComparisonConfig, rdesign: RDesignRuntime | None = No
             )
             case_acquisitions, case_fits = compare_problem(
                 problem, outcomes, config=config, case=case, seed=seed, rdesign=rdesign,
+                tsr_worker=tsr_worker,
             )
             acquisitions.extend(case_acquisitions)
             fits.extend(case_fits)
@@ -365,7 +384,7 @@ def run_comparison(config: ComparisonConfig, rdesign: RDesignRuntime | None = No
     return {
         "schema_version": 1,
         "config": asdict(config),
-        "source": source_provenance(),
+        "source": source,
         "environment": environment_provenance(),
         "external_methods": external,
         "rdesign": None if rdesign is None else rdesign.provenance,
@@ -373,9 +392,11 @@ def run_comparison(config: ComparisonConfig, rdesign: RDesignRuntime | None = No
             "trajectories_requested": len(config.cases) * len(config.seeds) * len(config.policies),
             "trajectories_complete": sum(row["budget"] == config.budgets[-1]
                                         and row["status"] == "complete" for row in acquisitions),
-            "acquisition_prefixes_requested": len(acquisitions),
+            "acquisition_prefixes_requested": len(config.cases) * len(config.seeds)
+                                              * len(config.policies) * len(config.budgets),
             "acquisition_prefixes_complete": sum(row["status"] == "complete" for row in acquisitions),
-            "fits_requested": len(fits),
+            "fits_requested": len(config.cases) * len(config.seeds) * len(config.budgets)
+                              * sum(len(config.estimators_for(policy)) for policy in config.policies),
             "fits_complete": sum(row["status"] == "complete" for row in fits),
         },
         "acquisitions": acquisitions,
@@ -392,10 +413,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, action="append", help="select seeds from the configured matrix")
     parser.add_argument("--rdesign-upstream", type=Path)
     parser.add_argument("--rdesign-workdir", type=Path)
+    parser.add_argument("--tsr-python", type=Path, help="Python with the pinned common TSR runtime")
     args = parser.parse_args()
     if args.output.exists():
         parser.error(f"output already exists: {args.output}")
     try:
+        config_sha256 = hashlib.sha256(args.config.read_bytes()).hexdigest()
         config = load_config(args.config)
         if args.case is not None or args.seed is not None:
             if (set(args.case or ()) - set(config.cases)
@@ -406,21 +429,38 @@ def main() -> None:
                 cases=tuple(case for case in config.cases if args.case is None or case in args.case),
                 seeds=tuple(seed for seed in config.seeds if args.seed is None or seed in args.seed),
             )
+        has_common_tsr = any("tsr_tabpfn_v25" in config.estimators_for(p) for p in config.policies)
+        has_native_tsr = ("rdesign" in config.policies
+                          or any("rdesign_tsr" in config.estimators_for(p) for p in config.policies))
+        worker = nullcontext()
+        if args.tsr_python is not None:
+            from ._adaptive_tsr_worker import TSRWorker
+
+            if not has_common_tsr:
+                parser.error("--tsr-python requires tsr_tabpfn_v25 in the comparison")
+            opts = config.method_options.get("tsr_tabpfn_v25", {})
+            if opts.get("device") != "cuda" or not opts.get("model_sha256"):
+                parser.error("--tsr-python requires a pinned common TSR CUDA recipe")
+            worker = TSRWorker(args.tsr_python.absolute(), model_sha256=opts["model_sha256"])
+        elif has_common_tsr and has_native_tsr:
+            parser.error("common and author TSR use different TabPFN versions; provide --tsr-python")
         rdesign = None
         if config.needs_rdesign:
             if args.rdesign_upstream is None or args.rdesign_workdir is None:
                 parser.error("R-Design needs --rdesign-upstream and --rdesign-workdir")
             rdesign = RDesignRuntime.from_config(
                 args.config, config.rdesign_settings, args.rdesign_upstream, args.rdesign_workdir,
-                needs_tabpfn=("rdesign" in config.policies
-                              or any("rdesign_tsr" in config.estimators_for(p) for p in config.policies)),
+                needs_tabpfn=has_native_tsr,
             )
         elif args.rdesign_upstream is not None or args.rdesign_workdir is not None:
             parser.error("R-Design arguments require an R-Design policy or estimator")
+        with worker as separate_tsr:
+            result = run_comparison(config, rdesign, tsr_worker=separate_tsr)
     except (OSError, TypeError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
-    result = run_comparison(config, rdesign)
-    result["config_sha256"] = hashlib.sha256(args.config.read_bytes()).hexdigest()
+    if hashlib.sha256(args.config.read_bytes()).hexdigest() != config_sha256:
+        parser.error("comparison config changed during the run")
+    result["config_sha256"] = config_sha256
     contents = json.dumps(result, indent=2, allow_nan=False) + "\n"
     with args.output.open("x") as stream:
         stream.write(contents)
