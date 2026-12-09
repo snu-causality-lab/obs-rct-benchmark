@@ -94,6 +94,13 @@ pairs seeds, and applies Holm separately to each of the 26 comparisons. Recheck
 the paired analysis on independent fixture data with
 `python scripts/verify_adaptive_v1_analysis.py`.
 
+The Slurm campaign assigns one case and seed to each shard. The runner's
+`--status-output` produces a score-free receipt with the scope, terminal
+statuses, provenance and result-file hash. The campaign validates this receipt
+before admitting a shard for analysis. Failed acquisitions and final fits
+remain part of the requested matrix. Run `adaptive_v1_analysis` on the single
+accepted result file for each shard when coverage is complete.
+
 Scale preflight uses developer seeds and reports resource and completion
 diagnostics. The fixture seed sets are disjoint from the V1 seeds. The
 development matrices include additional policies and data-generating mechanisms

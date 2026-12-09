@@ -23,7 +23,10 @@ from .gp_recruitment import GP_POLICIES, GPRecruitment
 from .joint_recruitment import JointRecruitmentSession, JointRecruitmentView
 from .methods import make_method, method_names
 from .recruitment_baselines import MacKayRecruitment, OverlapRecruitment
-from .runner import environment_provenance, external_method_provenance, method_seed, source_provenance
+from .runner import (
+    _write_json, _write_text, environment_provenance, external_method_provenance, method_seed,
+    source_provenance,
+)
 from .structural_dgp import (
     STRUCTURAL_MECHANISMS,
     generate_joint_structural_problem,
@@ -409,14 +412,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--status-output", type=Path, help="write a receipt with counts and statuses only")
     parser.add_argument("--case", action="append", help="select cases from the configured matrix")
     parser.add_argument("--seed", type=int, action="append", help="select seeds from the configured matrix")
     parser.add_argument("--rdesign-upstream", type=Path)
     parser.add_argument("--rdesign-workdir", type=Path)
     parser.add_argument("--tsr-python", type=Path, help="Python with the pinned common TSR runtime")
     args = parser.parse_args()
-    if args.output.exists():
-        parser.error(f"output already exists: {args.output}")
+    for path in (args.output, args.status_output):
+        if path is not None and path.exists():
+            parser.error(f"output already exists: {path}")
+    if args.status_output is not None and args.status_output.resolve() == args.output.resolve():
+        parser.error("output and status-output must be separate files")
     try:
         config_sha256 = hashlib.sha256(args.config.read_bytes()).hexdigest()
         config = load_config(args.config)
@@ -462,8 +469,18 @@ def main() -> None:
         parser.error("comparison config changed during the run")
     result["config_sha256"] = config_sha256
     contents = json.dumps(result, indent=2, allow_nan=False) + "\n"
-    with args.output.open("x") as stream:
-        stream.write(contents)
+    if args.status_output is None:
+        with args.output.open("x") as stream:
+            stream.write(contents)
+    else:
+        _write_text(args.output, contents)
+        fields = ("case", "seed", "policy", "budget", "estimator", "status", "spent", "error")
+        receipt = {key: value for key, value in result.items()
+                   if key not in ("acquisitions", "fits", "eval_truth")}
+        for name in ("acquisitions", "fits"):
+            receipt[name] = [{key: row[key] for key in fields if key in row} for row in result[name]]
+        receipt["output_sha256"] = hashlib.sha256(contents.encode()).hexdigest()
+        _write_json(args.status_output, receipt)
     if result["counts"]["fits_complete"] != result["counts"]["fits_requested"]:
         raise SystemExit(1)
 
