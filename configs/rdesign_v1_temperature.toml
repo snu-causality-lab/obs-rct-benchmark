@@ -1,0 +1,10 @@
+# Use Algorithm 1's reference setting and the implementation's untransformed
+# R-EPIG scores. Stage 0 found nearly uniform candidate probabilities on
+# fixtures at T=1. The result describes the frozen policy's behavior.
+schema_version = 1
+upstream_commit = "4a65a15d4d5a4751bb136ffd9835587ef58e1159"
+stage0_admission_commit = "3581fca"
+tabpfn_version = "6.0.5"
+tabpfn_checkpoint_sha256 = "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8"
+temperature = 1.0
+score_transform = "raw"
