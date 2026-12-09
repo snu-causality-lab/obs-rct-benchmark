@@ -1,0 +1,31 @@
+# Frozen scientific matrix. Run only after the separate scale and scoring checks.
+schema_version = 1
+cases = ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11"]
+seeds = [90000, 90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008, 90009, 90010, 90011, 90012, 90013, 90014, 90015, 90016, 90017, 90018, 90019, 90020, 90021, 90022, 90023, 90024, 90025, 90026, 90027, 90028, 90029, 90030, 90031, 90032, 90033, 90034, 90035, 90036, 90037, 90038, 90039, 90040, 90041, 90042, 90043, 90044, 90045, 90046, 90047, 90048, 90049, 90050, 90051, 90052, 90053, 90054, 90055, 90056, 90057, 90058, 90059, 90060, 90061, 90062, 90063]
+budgets = [128, 512]
+policies = ["uniform", "geometry", "abc3", "abc3_subject", "rdesign", "rdesign_zero_offset"]
+estimators = ["rct_t_ridge", "rct_t_extra_trees", "cornet_raw", "tsr_tabpfn_v25"]
+n_obs = 2048
+pool_size = 2048
+target_size = 512
+eval_size = 2048
+pilot_size = 32
+tune_size = 16
+rdesign_settings = "rdesign_v1_temperature.toml"
+retain_predictions = true
+
+[batch_sizes]
+rdesign = 16
+rdesign_zero_offset = 16
+
+[policy_estimators]
+uniform = ["abc3_gp", "rdesign_tsr", "rct_selected"]
+abc3 = ["abc3_gp"]
+abc3_subject = ["abc3_gp"]
+rdesign = ["rdesign_tsr"]
+rdesign_zero_offset = ["rdesign_tsr"]
+
+[method_options.tsr_tabpfn_v25]
+device = "cuda"
+gp_maxiter = 1000
+model_sha256 = "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8"

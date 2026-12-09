@@ -1,6 +1,6 @@
-# Use Algorithm 1's reference setting and the implementation's untransformed
-# R-EPIG scores. Stage 0 found nearly uniform candidate probabilities on
-# fixtures at T=1. The result describes the frozen policy's behavior.
+# Use the pinned authors' CLI default (T=1) in the softmax of Algorithm 1.
+# The implementation leaves R-EPIG scores untransformed at T=1. Stage 0
+# found nearly uniform candidate probabilities on its fixtures at this setting.
 schema_version = 1
 upstream_commit = "4a65a15d4d5a4751bb136ffd9835587ef58e1159"
 stage0_admission_commit = "3581fca"

@@ -1,0 +1,18 @@
+schema_version = 1
+cases = ["M0", "M3"]
+seeds = [92001]
+budgets = [19, 22]
+policies = ["uniform", "rdesign", "rdesign_zero_offset"]
+estimators = ["rct_t_ridge", "rdesign_tsr"]
+n_obs = 96
+pool_size = 40
+target_size = 32
+eval_size = 32
+pilot_size = 16
+tune_size = 4
+rdesign_settings = "rdesign_v1_temperature.toml"
+retain_predictions = true
+
+[batch_sizes]
+rdesign = 4
+rdesign_zero_offset = 4

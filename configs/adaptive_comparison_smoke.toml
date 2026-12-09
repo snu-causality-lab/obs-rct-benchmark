@@ -1,0 +1,25 @@
+schema_version = 1
+cases = ["M0_constant_noise", "M0_switched_arm_noise", "M3", "M12", "M13"]
+seeds = [92001]
+budgets = [20, 25]
+policies = [
+    "uniform", "geometry", "outcome_residual", "obs_overlap", "mackay", "mackay_subject",
+    "abc3", "abc3_subject", "abc3_paper", "ace", "ace_e",
+    "mu_bald", "tau_bald", "rho_bald", "mu_rho_bald", "budgeted_active", "leverage",
+]
+estimators = ["rct_t_ridge"]
+n_obs = 128
+pool_size = 64
+target_size = 40
+eval_size = 64
+pilot_size = 16
+tune_size = 4
+retain_predictions = true
+
+[batch_sizes]
+budgeted_active = 6
+
+[policy_estimators]
+uniform = ["abc3_gp"]
+abc3 = ["abc3_gp"]
+abc3_subject = ["abc3_gp"]
