@@ -20,8 +20,8 @@ The [scenario annotations](V03_SCENARIOS.md) distinguish trial/OBS effect transp
 | M9 | M8-like effects with weaker trial coverage in the effect region | Observed trial overlap limits correction |
 | M10 | Hidden treatment-selection confounding and source CATE shift | Two sources of regression discrepancy coexist |
 | M11 | Multiple confounding regions, Gaussian-mixture hidden variable, discontinuous CATE | Several modeling stresses coexist |
-| M12 | M0 with an unclipped, 10x observed treatment logit | Deficient OBS treatment support: OBS sees one arm in about 30% of the target |
-| M13 | M0 with OBS sampling suppressed in a 30% target region | Target region absent from OBS; only the trial covers it |
+| M12 | M0 with a 10x observed treatment logit; OBS probabilities below 0.01 (above 0.99) set to exactly 0 (1) | Deficient OBS treatment support: OBS has no rows from one arm in about 30% of the target |
+| M13 | M0 with OBS sampling probability exactly 0 in a 30% target region | Target region absent from OBS; only the trial covers it |
 
 M12 and M13 were added after the frozen 31-preset catalog; they are not part of the catalog studies and are used by the [adaptive support configuration](../configs/adaptive_support.toml). M mechanisms span several stresses at once. Differences between arbitrary M IDs therefore do not isolate a single causal design choice.
 
@@ -42,7 +42,7 @@ These are matched contrasts at their canonical presets. Arbitrary overrides can 
 
 ## Configurable mechanisms and limits
 
-`StructuralDGPConfig` already supports custom hidden-confounding mechanisms and validated overrides. Controls include treatment and arm-specific outcome loadings, hidden normal/binary/normal-mixture distributions, observed predictability of hidden variables, confounding geometry, clean-region size, treatment overlap, CATE geometry, effect/discrepancy alignment, source outcome shift, observed or hidden trial participation, covariate correlation/marginals, and noise shape/heteroskedasticity. Structural mechanisms require at least three covariates, with stricter coordinate requirements for some settings. Not every possible combination is scientifically comparable or numerically accurate merely because it passes input validation.
+`StructuralDGPConfig` already supports custom hidden-confounding mechanisms and validated overrides. Controls include treatment and arm-specific outcome loadings, hidden normal/binary/normal-mixture distributions, observed predictability of hidden variables, confounding geometry, clean-region size, treatment overlap, exact OBS positivity and covariate-support violations, CATE geometry, effect/discrepancy alignment, source outcome shift, observed or hidden trial participation, covariate correlation/marginals, and noise shape/heteroskedasticity. Structural mechanisms require at least three covariates, with stricter coordinate requirements for some settings. Not every possible combination is scientifically comparable or numerically accurate merely because it passes input validation.
 
 The [MSM factory](SENSITIVITY.md) implements scalar Gamma and arbitrary callable Gamma(x), with constant/logistic profiles in TOML. The [empirical adapters](DATASETS.md) load separately obtained IHDP NPZ/CSV and ACIC2016 CSV files, with explicit masking/coarsening and exact finite-population CATE. Dataset files are not bundled. Canonical CLI loading uses the documented standard columns; custom ACIC column mappings, categorical declarations and row-ID validation are available through the Python loader API.
 

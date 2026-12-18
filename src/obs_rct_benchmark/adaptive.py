@@ -25,9 +25,10 @@ POLICY_NAMES = ("uniform", "geometry", "outcome_residual")
 ONE_SIDED_PROPENSITY = 0.01
 EVALUATION_REGIONS = {
     "deficient_support": "evaluation rows whose true OBS treatment probability is "
-                         f"below {ONE_SIDED_PROPENSITY} or above {1 - ONE_SIDED_PROPENSITY} (M12)",
+                         f"below {ONE_SIDED_PROPENSITY} or above {1 - ONE_SIDED_PROPENSITY}; in M12 "
+                         "these rows have OBS treatment probability exactly 0 or 1",
     "obs_absent": "evaluation rows with structural truth region_score == 1; in M13 this is "
-                  "the localized region that OBS sampling avoids",
+                  "the localized region that OBS never samples",
 }
 
 

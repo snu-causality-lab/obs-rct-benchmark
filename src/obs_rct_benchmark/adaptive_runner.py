@@ -6,6 +6,7 @@ import argparse
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import tomllib
 from typing import Any, Mapping
@@ -175,9 +176,49 @@ def _expected(config: AdaptiveConfig) -> dict[str, dict[str, Any]]:
     return {x["record_id"]: x for x in rows}
 
 
+def _pool_eval_sizes(config: AdaptiveConfig) -> dict[str, int]:
+    """Number of evaluation rows in each scenario's resolved pool."""
+    class PoolCollection:
+        scenarios = tuple(config.pool_scenario(s) for s in config.scenarios)
+    pools = resolved_scenarios(PoolCollection())
+    return {s.key: pools[s.key]["config"]["n_eval"] for s in config.scenarios}
+
+
+def _score(value: Any) -> bool:
+    return (not isinstance(value, bool) and isinstance(value, (float, int))
+            and math.isfinite(value) and value >= 0)
+
+
+def _validate_region_metrics(row: Mapping[str, Any], n_eval: int) -> tuple[int, int]:
+    """Check row counts and scores of one record's region metrics against its whole-target score."""
+    scored = row["region_metrics"]
+    counts = []
+    for side in ("inside", "outside"):
+        part = scored[side]
+        n = part.get("n_eval")
+        if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+            raise ValueError("region metrics row counts must be nonnegative integers")
+        mse, root = part.get("cate_mse"), part.get("root_pehe")
+        if n == 0:
+            if mse is not None or root is not None:
+                raise ValueError("an empty region side must have null region metrics")
+        elif (not _score(mse) or not _score(root)
+              or not math.isclose(root*root, mse, rel_tol=1e-10, abs_tol=1e-12)):
+            raise ValueError("region metrics must be finite nonnegative scores with root_pehe = sqrt(cate_mse)")
+        counts.append(n)
+    if sum(counts) != n_eval:
+        raise ValueError("region metrics row counts must add up to the evaluation sample")
+    whole = sum(scored[side]["cate_mse"]*n for side, n in zip(("inside", "outside"), counts) if n)/n_eval
+    if not math.isclose(whole, row["metrics"]["cate_mse"], rel_tol=1e-9, abs_tol=1e-12):
+        raise ValueError("region metrics do not add up to the whole-target CATE MSE")
+    return counts[0], counts[1]
+
+
 def _validate_records(config: AdaptiveConfig, records: list[dict[str, Any]]) -> set[str]:
     expected = _expected(config)
     seen = set()
+    eval_sizes = _pool_eval_sizes(config) if config.evaluation_regions else {}
+    region_counts: dict[tuple[str, int], tuple[int, int]] = {}
     for row in records:
         if row.get("stage") == "recruitment" and row.get("status") != "failed":
             raise ValueError("recruitment-stage records must be failed cells")
@@ -201,12 +242,18 @@ def _validate_records(config: AdaptiveConfig, records: list[dict[str, Any]]) -> 
                 raise ValueError("simulation failure cannot contain acquired outcomes")
         elif row.get("stage") != "recruitment" and spent != row["budget"]:
             raise ValueError("completed acquisition must spend its budget")
-        region = config.evaluation_regions.get(row["scenario"].rsplit("/budget_", 1)[0])
+        base = row["scenario"].rsplit("/budget_", 1)[0]
+        region = config.evaluation_regions.get(base)
         if row["status"] == "ok" and region is not None:
             scored = row.get("region_metrics")
             if (not isinstance(scored, Mapping) or scored.get("region") != region
-                    or any(not isinstance(scored.get(side), Mapping) for side in ("inside", "outside"))):
+                    or any(not isinstance(scored.get(side), Mapping) for side in ("inside", "outside"))
+                    or not isinstance(row.get("metrics"), Mapping) or not _score(row["metrics"].get("cate_mse"))):
                 raise ValueError("adaptive record lacks its declared region metrics")
+            counts = _validate_region_metrics(row, eval_sizes[base])
+            # Every record of one scenario and seed scores the same evaluation rows.
+            if region_counts.setdefault((base, row["seed"]), counts) != counts:
+                raise ValueError("region metrics row counts differ within one scenario and seed")
         elif "region_metrics" in row and row["region_metrics"] is not None:
             raise ValueError("adaptive record has undeclared region metrics")
         seen.add(key)

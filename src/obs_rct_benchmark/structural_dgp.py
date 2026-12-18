@@ -96,6 +96,9 @@ class StructuralDGPConfig:
     treatment_linear_scale: float = 1.0
     treatment_nonlinearity: float = 0.0
     propensity_floor: float = 0.01
+    # Exact OBS positivity violation: individual OBS treatment probabilities
+    # below this cutoff become 0 and those above 1 - cutoff become 1.
+    obs_propensity_cutoff: float = 0.0
     rct_propensity: float = 0.5
     outcome_geometry: OutcomeGeometry = "smooth"
     cate_geometry: CateGeometry = "smooth"
@@ -105,6 +108,9 @@ class StructuralDGPConfig:
     obs_covariate_shift: float = 0.0
     rct_covariate_shift: float = 0.0
     obs_selection_strength: float = 0.0
+    # Exact OBS covariate-support violation: OBS never samples the binary
+    # bias-geometry region (region_score == 1).
+    obs_region_excluded: bool = False
     rct_selection_strength: float = 0.0
     rct_hidden_selection_strength: float = 0.0
     participation_outcome_loading_0: float = 0.0
@@ -218,6 +224,7 @@ class StructuralDGPConfig:
             "treatment_linear_scale",
             "treatment_nonlinearity",
             "propensity_floor",
+            "obs_propensity_cutoff",
             "rct_propensity",
             "cate_scale",
             "obs_covariate_shift",
@@ -245,6 +252,20 @@ class StructuralDGPConfig:
             raise ValueError("hidden_outcome_correlation must lie in [-1, 1]")
         if not 0.0 <= self.propensity_floor < 0.5:
             raise ValueError("propensity_floor must lie in [0, 0.5)")
+        if not 0.0 <= self.obs_propensity_cutoff < 0.5:
+            raise ValueError("obs_propensity_cutoff must lie in [0, 0.5)")
+        if self.obs_propensity_cutoff > 0.0 and self.propensity_floor >= self.obs_propensity_cutoff:
+            raise ValueError("obs_propensity_cutoff must exceed propensity_floor to take effect")
+        if not isinstance(self.obs_region_excluded, bool):
+            raise ValueError("obs_region_excluded must be a boolean")
+        if self.obs_region_excluded and (
+            self.bias_geometry not in {"localized", "multi_region"}
+            or not 0.0 < self.clean_fraction < 1.0
+        ):
+            raise ValueError(
+                "obs_region_excluded requires a localized or multi_region geometry "
+                "with clean_fraction strictly between 0 and 1"
+            )
         if not 0.0 < self.rct_propensity < 1.0:
             raise ValueError("rct_propensity must lie strictly in (0, 1)")
         if self.noise_std < 0.0 or self.noise_heteroskedasticity < 0.0:
@@ -452,8 +473,9 @@ MECHANISM_CARDS: Mapping[str, Mapping[str, Any]] = {
         "purpose": "OBS observes only one arm in part of the target; only the trial fills it",
         "assumptions_varied": ["OBS treatment positivity"],
         "preset": {
-            # M0 with an unclipped, 10x observed treatment logit: about 30% of
-            # the target has true OBS treatment probability <0.01 or >0.99.
+            # M0 with an unclipped, 10x observed treatment logit whose OBS
+            # probabilities below 0.01 (above 0.99) are set to exactly 0 (1):
+            # about 30% of the target has no OBS rows from one arm.
             "bias_geometry": "constant",
             "bias_min": 1.0,
             "confounding_treatment": 0.0,
@@ -462,16 +484,17 @@ MECHANISM_CARDS: Mapping[str, Mapping[str, Any]] = {
             "cate_geometry": "smooth",
             "treatment_linear_scale": 10.0,
             "propensity_floor": 0.0,
+            "obs_propensity_cutoff": 0.01,
         },
     },
     "M13": {
         "title": "Target region absent from OBS",
-        "purpose": "OBS covariates avoid part of the target; only the trial covers it",
+        "purpose": "OBS covariates exclude part of the target; only the trial covers it",
         "assumptions_varied": ["OBS covariate support"],
         "preset": {
             # M0 outcomes and treatment; the localized region (30% of the
-            # target) only labels where OBS sampling is suppressed. With
-            # bias_min = 1 and no hidden selection, it changes no outcome.
+            # target) only labels where OBS never samples. With bias_min = 1
+            # and no hidden selection, it changes no outcome.
             "bias_geometry": "localized",
             "clean_fraction": 0.7,
             "bias_min": 1.0,
@@ -479,7 +502,7 @@ MECHANISM_CARDS: Mapping[str, Mapping[str, Any]] = {
             "confounding_outcome_0": 1.0,
             "confounding_outcome_1": 1.0,
             "cate_geometry": "smooth",
-            "obs_selection_strength": -8.0,
+            "obs_region_excluded": True,
         },
     },
 }
@@ -1030,6 +1053,7 @@ SCIENTIFIC_DESIGN_FIELDS: tuple[str, ...] = (
     "treatment_linear_scale",
     "treatment_nonlinearity",
     "propensity_floor",
+    "obs_propensity_cutoff",
     "rct_propensity",
     "outcome_geometry",
     "cate_geometry",
@@ -1038,6 +1062,7 @@ SCIENTIFIC_DESIGN_FIELDS: tuple[str, ...] = (
     "obs_covariate_shift",
     "rct_covariate_shift",
     "obs_selection_strength",
+    "obs_region_excluded",
     "rct_selection_strength",
     "rct_hidden_selection_strength",
     "participation_outcome_loading_0",
@@ -1577,6 +1602,17 @@ def _treatment_base(X: FloatArray, cfg: StructuralDGPConfig) -> FloatArray:
     return base + cfg.treatment_nonlinearity * np.sin(X[:, 0] * X[:, 1])
 
 
+def _apply_obs_propensity_cutoff(
+    propensity: FloatArray, cfg: StructuralDGPConfig
+) -> FloatArray:
+    cutoff = cfg.obs_propensity_cutoff
+    if cutoff == 0.0:
+        return propensity
+    return np.where(
+        propensity < cutoff, 0.0, np.where(propensity > 1.0 - cutoff, 1.0, propensity)
+    )
+
+
 def _hidden_proxy(X: FloatArray, cfg: StructuralDGPConfig) -> FloatArray:
     """Observed component of the latent treatment/outcome signal.
 
@@ -1673,11 +1709,14 @@ def _selection_acceptance(
     strength = (
         cfg.obs_selection_strength if source == "obs" else cfg.rct_selection_strength
     )
-    if strength == 0.0:
+    excluded = source == "obs" and cfg.obs_region_excluded
+    if strength == 0.0 and not excluded:
         return np.ones(X.shape[0])
     region, _ = _geometry(X, cfg)
-    centered = 2.0 * region - 1.0
-    return _sigmoid(strength * centered)
+    acceptance = (
+        np.ones(X.shape[0]) if strength == 0.0 else _sigmoid(strength * (2.0 * region - 1.0))
+    )
+    return np.where(region == 1.0, 0.0, acceptance) if excluded else acceptance
 
 
 def _draw_covariates(
@@ -1690,7 +1729,7 @@ def _draw_covariates(
     strength = (
         cfg.obs_selection_strength if source == "obs" else cfg.rct_selection_strength
     )
-    if strength == 0.0:
+    if strength == 0.0 and not (source == "obs" and cfg.obs_region_excluded):
         latent = rng.standard_normal((n, cfg.d)) @ _target_cholesky(
             cfg.d, cfg.covariate_rho
         ).T
@@ -1765,9 +1804,10 @@ def structural_truth_at(
             + hidden_scale * z_nodes[None, None, :]
         )
     )
-    individual_propensity = np.clip(
+    floored_propensity = np.clip(
         _sigmoid(logits), cfg.propensity_floor, 1.0 - cfg.propensity_floor
     )
+    individual_propensity = _apply_obs_propensity_cutoff(floored_propensity, cfg)
     joint_weights = latent_weights[None, :, None] * z_weights[None, None, :]
     propensity = np.sum(individual_propensity * joint_weights, axis=(1, 2))
     propensity = np.clip(propensity, 1e-10, 1.0 - 1e-10)
@@ -1788,6 +1828,19 @@ def structural_truth_at(
     selected0 = np.sum(
         signal0 * (1.0 - individual_propensity) * joint_weights, axis=(1, 2)
     ) / (1.0 - propensity)
+    if cfg.obs_propensity_cutoff > 0.0:
+        # Where an arm has zero OBS probability, E[Y(t) | X, T=t, OBS] is
+        # undefined. Report its limit under the uncut probabilities so the
+        # confounding decomposition stays finite and equals the no-cutoff
+        # value; such rows are flagged by obs_propensity at its 1e-10 clip.
+        mass1 = np.sum(individual_propensity * joint_weights, axis=(1, 2))
+        mass0 = np.sum((1.0 - individual_propensity) * joint_weights, axis=(1, 2))
+        limit1 = np.sum(signal1 * floored_propensity * joint_weights, axis=(1, 2)) / np.sum(
+            floored_propensity * joint_weights, axis=(1, 2))
+        limit0 = np.sum(signal0 * (1.0 - floored_propensity) * joint_weights, axis=(1, 2)) / np.sum(
+            (1.0 - floored_propensity) * joint_weights, axis=(1, 2))
+        selected1 = np.where(mass1 > 0.0, selected1, limit1)
+        selected0 = np.where(mass0 > 0.0, selected0, limit0)
     expected_severity = np.sum(severity * latent_weights[None, :], axis=1)
     target_hidden0 = (
         cfg.confounding_outcome_0
@@ -1908,8 +1961,9 @@ def _draw_source(
         logits = _treatment_base(X, cfg) + (
             cfg.confounding_treatment * treatment_geometry * hidden_treatment
         )
-        individual_propensity = np.clip(
-            _sigmoid(logits), cfg.propensity_floor, 1.0 - cfg.propensity_floor
+        individual_propensity = _apply_obs_propensity_cutoff(
+            np.clip(_sigmoid(logits), cfg.propensity_floor, 1.0 - cfg.propensity_floor),
+            cfg,
         )
     else:
         individual_propensity = np.full(n, cfg.rct_propensity)

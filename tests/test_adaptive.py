@@ -241,17 +241,23 @@ def _support_problem(mechanism, seed=3, n_obs=400, n_eval=400):
         n_rct_tune=4, n_rct_test=4, n_eval=n_eval), seed)
 
 
-def test_m12_obs_sees_one_arm_in_its_deficient_support_region():
+def test_m12_obs_sees_only_one_arm_in_its_deficient_support_region():
     from obs_rct_benchmark.structural_dgp import structural_truth_at
     p = _support_problem("M12")
     e = p.truth.eval["obs_propensity"]
     mask = adaptive.evaluation_region_mask(p, "deficient_support")
     np.testing.assert_array_equal(mask, (e < 0.01) | (e > 0.99))
     assert 0.2 < mask.mean() < 0.4
+    # Exactly zero probability: truth sits at its 1e-10 division clip.
+    np.testing.assert_array_equal(mask, (e <= 1e-10) | (e >= 1.0 - 1e-10))
     cfg = make_structural_config(name="M12", mechanism="M12")
     e_obs = structural_truth_at(p.obs_train.X, cfg)["obs_propensity"]
     T = p.obs_train.T
-    assert T[e_obs < 0.01].mean() < 0.05 and T[e_obs > 0.99].mean() > 0.95
+    assert (e_obs < 0.01).sum() > 20 and (e_obs > 0.99).sum() > 20
+    assert T[e_obs < 0.01].sum() == 0 and T[e_obs > 0.99].min() == 1.0
+    for key, values in p.truth.eval.items():
+        assert np.isfinite(values).all(), key
+    np.testing.assert_allclose(p.truth.eval["confounding_cate_bias"], 0.0, atol=1e-12)
     # No hidden confounding; the target effect equals M0's.
     m0 = make_structural_config(name="M0", mechanism="M0")
     np.testing.assert_allclose(p.eval_tau, structural_truth_at(p.eval_X, m0)["tau_target"])
@@ -259,13 +265,15 @@ def test_m12_obs_sees_one_arm_in_its_deficient_support_region():
     assert not adaptive.evaluation_region_mask(problem(), "deficient_support").any()
 
 
-def test_m13_obs_avoids_a_target_region_that_the_trial_covers():
+def test_m13_obs_never_samples_a_target_region_that_the_trial_covers():
     from obs_rct_benchmark.structural_dgp import structural_truth_at
     p = _support_problem("M13", n_obs=2000)
     cfg = make_structural_config(name="M13", mechanism="M13")
     inside = adaptive.evaluation_region_mask(p, "obs_absent")
     assert 0.2 < inside.mean() < 0.4
-    assert structural_truth_at(p.obs_train.X, cfg)["region_score"].sum() <= 3
+    assert structural_truth_at(p.obs_train.X, cfg)["region_score"].sum() == 0
+    assert (p.truth.eval["obs_density"][inside] == 0.0).all()
+    assert (p.truth.eval["obs_density"][~inside] > 0.0).all()
     assert structural_truth_at(p.rct_train.X, cfg)["region_score"].mean() > 0.2
     m0 = make_structural_config(name="M0", mechanism="M0")
     a, b = structural_truth_at(p.eval_X, m0), structural_truth_at(p.eval_X, cfg)
@@ -315,3 +323,40 @@ def test_region_run_records_summarizes_and_replays(tmp_path):
     with pytest.raises(ValueError, match="region metrics"):
         replay_adaptive_records(p, [tampered], pilot_size=8, tune_size=4,
                                 evaluation_region="deficient_support")
+
+
+@pytest.mark.parametrize("change", [
+    lambda m: m["inside"].update(n_eval=-1),
+    lambda m: m["inside"].update(n_eval=m["inside"]["n_eval"]+1),
+    lambda m: m["outside"].update(cate_mse=m["outside"]["cate_mse"]*2, root_pehe=m["outside"]["root_pehe"]*2**0.5),
+    lambda m: m["outside"].update(root_pehe=m["outside"]["root_pehe"]+1),
+])
+def test_resume_rejects_corrupted_region_metrics(tmp_path, change):
+    scenario = ScenarioConfig("structural", "M12", {"n_obs": 24, "n_eval": 16})
+    c = replace(config(), scenarios=(scenario,), evaluation_regions={scenario.key: "deficient_support"})
+    output = tmp_path/"region"
+    run_adaptive_benchmark(c, output)
+    path = output/"records.jsonl"
+    records = [json.loads(x) for x in path.read_text().splitlines()]
+    assert records[0]["region_metrics"]["outside"]["n_eval"] > 0
+    change(records[0]["region_metrics"])
+    path.write_text("".join(json.dumps(r)+"\n" for r in records))
+    with pytest.raises(ValueError, match="region metrics"):
+        run_adaptive_benchmark(c, output, resume=True)
+
+
+def test_exact_support_controls_are_validated_and_leave_other_presets_unchanged():
+    from obs_rct_benchmark.structural_dgp import MECHANISM_CARDS, StructuralDGPConfig
+    with pytest.raises(ValueError, match="obs_propensity_cutoff"):
+        StructuralDGPConfig(name="x", mechanism="custom", obs_propensity_cutoff=0.5)
+    with pytest.raises(ValueError, match="exceed propensity_floor"):
+        StructuralDGPConfig(name="x", mechanism="custom", obs_propensity_cutoff=0.01)
+    with pytest.raises(ValueError, match="obs_region_excluded requires"):
+        StructuralDGPConfig(name="x", mechanism="custom", obs_region_excluded=True)
+    with pytest.raises(ValueError, match="boolean"):
+        StructuralDGPConfig(name="x", mechanism="custom", bias_geometry="localized",
+                            clean_fraction=0.7, obs_region_excluded=1)
+    for mechanism, card in MECHANISM_CARDS.items():
+        if mechanism not in {"M12", "M13"}:
+            assert "obs_propensity_cutoff" not in card["preset"]
+            assert "obs_region_excluded" not in card["preset"]
