@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,8 +33,11 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 
 def small_config_text(commit: str = "") -> str:
-    """The frozen config with a four-seed main set, so that a test run has complete pairs."""
-    text = CONFIG.read_text().replace("main_count = 64", "main_count = 4").replace(
+    """The frozen config with a four-seed main set, so that a test run has complete pairs. A V1
+    commit recorded after the freeze is emptied again first, as the config binding does."""
+    text = re.sub(r'(?m)^temperature_commit = "[0-9a-f]{40}"$', 'temperature_commit = ""',
+                  CONFIG.read_text(), count=1)
+    text = text.replace("main_count = 64", "main_count = 4").replace(
         "fallback_count = 32", "fallback_count = 3")
     assert "main_count = 4" in text and 'temperature_commit = ""' in text
     return text.replace('temperature_commit = ""', f'temperature_commit = "{commit}"')

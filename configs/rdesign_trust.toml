@@ -58,7 +58,7 @@ checker_candidates = 13
 # The V1 commit that binds V1's R-Design temperature; empty while unbound, and then the
 # sealing rule applies. After the freeze only this quoted value may change
 # (docs/RDESIGN_TRUST.md, Sequencing with V1).
-temperature_commit = ""
+temperature_commit = "b70c6f7c1bdce6717827e953029652741e0d7db7"
 
 [models.tsr]
 obs_model_name = "tabpfn"

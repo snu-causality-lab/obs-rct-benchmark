@@ -5,6 +5,7 @@ NumPy LCM stands in for a fitted CMGP. The lab cluster jobs exercise the real ob
 from __future__ import annotations
 
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -307,7 +308,8 @@ def test_config_seeds_streams_and_design():
     assert cfg["_fallback_seeds"] == list(range(62000, 62032))
     assert cfg["seeds"]["smoke"] == 62999 and cfg["streams"] == harness.STREAMS
     assert cfg["design"]["pilot"] + 6 * cfg["design"]["batch"] == 128
-    assert cfg["v1"]["temperature_commit"] == ""
+    # Empty at the freeze; afterwards it may hold only V1's binding commit (Sequencing with V1).
+    assert re.fullmatch(r"(?:[0-9a-f]{40})?", cfg["v1"]["temperature_commit"])
 
 
 def test_config_rejects_forbidden_and_stage0_seeds(tmp_path):
