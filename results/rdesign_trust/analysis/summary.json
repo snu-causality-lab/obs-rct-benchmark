@@ -117,9 +117,9 @@
   }
  },
  "sealing": {
-  "sealed": true,
-  "temperature_commit": "",
-  "sealed_dir": "sealed",
+  "sealed": false,
+  "temperature_commit": "b70c6f7c1bdce6717827e953029652741e0d7db7",
+  "sealed_dir": null,
   "sealed_mechanisms": [
    "M0",
    "M3",
@@ -146,23 +146,27 @@
    "worse": 1
   },
   "Q2": {
-   "holm_sealed": 4
+   "better": 1,
+   "inconclusive": 15
   },
   "S1": {
-   "holm_sealed": 2
+   "inconclusive": 6,
+   "worse": 2
   },
   "S2": {
-   "holm_sealed": 2
+   "inconclusive": 8
   },
   "S3": {
-   "holm_sealed": 4
+   "inconclusive": 15,
+   "worse": 1
   },
   "S4": {
    "better": 12,
    "inconclusive": 4
   },
   "S5": {
-   "holm_sealed": 4
+   "better": 1,
+   "inconclusive": 15
   },
   "S6": {
    "better": 3,
@@ -179,7 +183,7 @@
   "config_sha256": [
    "e853a0b3287d700506d7d7c44fd344213ed30d15d11937dbfd14922ee22ad4a3"
   ],
-  "config_file_sha256": "e853a0b3287d700506d7d7c44fd344213ed30d15d11937dbfd14922ee22ad4a3",
+  "config_file_sha256": "ff6bc3c6f61312eee51c77ee0d22da50358f39cfa48d454c02c82b74b49366a8",
   "analyzer_sha256": "ad3f815cb8a96ff4307ddcb14217e0848510680ffa37f995eb7c5d1c1832a2af",
   "analyzer_sha256_recorded": [
    "ad3f815cb8a96ff4307ddcb14217e0848510680ffa37f995eb7c5d1c1832a2af"

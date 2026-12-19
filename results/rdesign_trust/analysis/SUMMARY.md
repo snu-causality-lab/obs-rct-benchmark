@@ -5,21 +5,21 @@ Protocol: docs/RDESIGN_TRUST.md; records: docs/RDESIGN_TRUST_RECORDS.md. Q1 and 
 - Admission: **pass**.
 - Seeds: 64 (62000-62063).
 - Units found: 256 of 256.
-- **Sealed**: V1's R-Design temperature commit is not recorded. Every CATE MSE of the four adaptive arms on M0, M3 and M7, and everything computed from one, is in sealed/ and is not reported here; Holm values and labels of Q2, S1, S2, S3, S5 are sealed (their PC rows below show status holm_sealed).
+- Not sealed: V1 temperature commit b70c6f7c1bdce6717827e953029652741e0d7db7.
 
 ## Label counts by family
 
-| Family | better | descriptive | holm_sealed | inconclusive | negligible | worse |
-|---|---:|---:|---:|---:|---:|---:|
-| Q1 | 3 | 0 | 0 | 12 | 0 | 1 |
-| Q2 | 0 | 0 | 4 | 0 | 0 | 0 |
-| S1 | 0 | 0 | 2 | 0 | 0 | 0 |
-| S2 | 0 | 0 | 2 | 0 | 0 | 0 |
-| S3 | 0 | 0 | 4 | 0 | 0 | 0 |
-| S4 | 12 | 0 | 0 | 4 | 0 | 0 |
-| S5 | 0 | 0 | 4 | 0 | 0 | 0 |
-| S6 | 3 | 0 | 0 | 9 | 1 | 3 |
-| S6_descriptive | 0 | 16 | 0 | 0 | 0 | 0 |
+| Family | better | descriptive | inconclusive | negligible | worse |
+|---|---:|---:|---:|---:|---:|
+| Q1 | 3 | 0 | 12 | 0 | 1 |
+| Q2 | 1 | 0 | 15 | 0 | 0 |
+| S1 | 0 | 0 | 6 | 0 | 2 |
+| S2 | 0 | 0 | 8 | 0 | 0 |
+| S3 | 0 | 0 | 15 | 0 | 1 |
+| S4 | 12 | 0 | 4 | 0 | 0 |
+| S5 | 1 | 0 | 15 | 0 | 0 |
+| S6 | 3 | 0 | 9 | 1 | 3 |
+| S6_descriptive | 0 | 16 | 0 | 0 | 0 |
 
 ## Contrasts
 
@@ -41,18 +41,54 @@ Protocol: docs/RDESIGN_TRUST.md; records: docs/RDESIGN_TRUST_RECORDS.md. Q1 and 
 | Q1 | BMA@uniform | TSR@uniform | PC | 64 | 0.4511 [0.2043, 0.6978] | 0.479 | 64/64 | 0.00688 | tested | worse |
 | Q1 | GaussBeta@uniform | TSR@uniform | PC | 128 | 0.008336 [-0.002334, 0.019] | 0.0208 | 64/64 | 1 | tested | inconclusive |
 | Q1 | BMA@uniform | TSR@uniform | PC | 128 | 0.02811 [-0.0125, 0.06872] | 0.0702 | 64/64 | 1 | tested | inconclusive |
-| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | PC | 64 | -0.009042 [-0.166, 0.1479] | -0.00672 | 64/64 |  | holm_sealed |  |
-| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | PC | 64 | -0.6331 [-0.9832, -0.2829] | -0.28 | 64/64 |  | holm_sealed |  |
-| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | PC | 128 | -0.009913 [-0.07419, 0.05436] | -0.0181 | 64/64 |  | holm_sealed |  |
-| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | PC | 128 | -0.2386 [-0.4356, -0.04152] | -0.303 | 64/64 |  | holm_sealed |  |
-| S1 | TSR@rdesign | TSR@uniform | PC | 64 | 0.4691 [0.2072, 0.731] | 0.498 | 64/64 |  | holm_sealed |  |
-| S1 | TSR@rdesign | TSR@uniform | PC | 128 | 0.141 [0.05389, 0.2281] | 0.352 | 64/64 |  | holm_sealed |  |
-| S2 | TSR@rdesign | TSR@rdesign_zero_offset | PC | 64 | -0.0225 [-0.3605, 0.3155] | -0.0157 | 64/64 |  | holm_sealed |  |
-| S2 | TSR@rdesign | TSR@rdesign_zero_offset | PC | 128 | -0.009905 [-0.1375, 0.1177] | -0.018 | 64/64 |  | holm_sealed |  |
-| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | PC | 64 | 0.4032 [0.1926, 0.6139] | 0.433 | 64/64 |  | holm_sealed |  |
-| S3 | BMA@rdesign_trust_bma | BMA@uniform | PC | 64 | 0.2361 [-0.1497, 0.6218] | 0.169 | 64/64 |  | holm_sealed |  |
-| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | PC | 128 | 0.1282 [0.03854, 0.2178] | 0.314 | 64/64 |  | holm_sealed |  |
-| S3 | BMA@rdesign_trust_bma | BMA@uniform | PC | 128 | 0.1203 [-0.006206, 0.2467] | 0.281 | 64/64 |  | holm_sealed |  |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | M0 | 64 | -0.004516 [-0.04911, 0.04008] | -0.0228 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | M0 | 64 | 0.05633 [-0.04622, 0.1589] | 0.263 | 64/64 | 1 | tested | inconclusive |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | M0 | 128 | 0.0218 [-0.01405, 0.05765] | 0.217 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | M0 | 128 | -0.04521 [-0.09625, 0.005832] | -0.423 | 64/64 | 1 | tested | inconclusive |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | M3 | 64 | 0.06013 [-0.09457, 0.2148] | 0.0473 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | M3 | 64 | -0.2107 [-0.4666, 0.04526] | -0.139 | 64/64 | 1 | tested | inconclusive |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | M3 | 128 | 0.04978 [-0.09472, 0.1943] | 0.0588 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | M3 | 128 | -0.1748 [-0.3351, -0.01437] | -0.191 | 64/64 | 0.465 | tested | inconclusive |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | M7 | 64 | -0.007301 [-0.107, 0.09236] | -0.0178 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | M7 | 64 | -0.009067 [-0.1575, 0.1393] | -0.0225 | 64/64 | 1 | tested | inconclusive |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | M7 | 128 | -0.005185 [-0.05426, 0.04389] | -0.023 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | M7 | 128 | 0.00223 [-0.05054, 0.055] | 0.0101 | 64/64 | 1 | tested | inconclusive |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | PC | 64 | -0.009042 [-0.166, 0.1479] | -0.00672 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | PC | 64 | -0.6331 [-0.9832, -0.2829] | -0.28 | 64/64 | 0.00964 | tested | better |
+| Q2 | GaussBeta@rdesign_trust_gauss | GaussBeta@rdesign | PC | 128 | -0.009913 [-0.07419, 0.05436] | -0.0181 | 64/64 | 1 | tested | inconclusive |
+| Q2 | BMA@rdesign_trust_bma | BMA@rdesign | PC | 128 | -0.2386 [-0.4356, -0.04152] | -0.303 | 64/64 | 0.277 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | M0 | 64 | -0.06066 [-0.1475, 0.02618] | -0.248 | 64/64 | 0.838 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | M0 | 128 | -0.002984 [-0.0648, 0.05883] | -0.0293 | 64/64 | 1 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | M3 | 64 | 0.1007 [-0.1103, 0.3117] | 0.0756 | 64/64 | 1 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | M3 | 128 | 0.1498 [-0.01843, 0.318] | 0.176 | 64/64 | 0.48 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | M7 | 64 | 0.04606 [-0.09446, 0.1866] | 0.128 | 64/64 | 1 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | M7 | 128 | -0.02567 [-0.094, 0.04265] | -0.105 | 64/64 | 1 | tested | inconclusive |
+| S1 | TSR@rdesign | TSR@uniform | PC | 64 | 0.4691 [0.2072, 0.731] | 0.498 | 64/64 | 0.00536 | tested | worse |
+| S1 | TSR@rdesign | TSR@uniform | PC | 128 | 0.141 [0.05389, 0.2281] | 0.352 | 64/64 | 0.0136 | tested | worse |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | M0 | 64 | -0.09906 [-0.215, 0.01685] | -0.35 | 64/64 | 0.741 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | M0 | 128 | -0.03134 [-0.1046, 0.04189] | -0.241 | 64/64 | 1 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | M3 | 64 | 0.03414 [-0.1587, 0.227] | 0.0244 | 64/64 | 1 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | M3 | 128 | 0.09754 [-0.03461, 0.2297] | 0.108 | 64/64 | 1 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | M7 | 64 | -0.06353 [-0.2398, 0.1128] | -0.136 | 64/64 | 1 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | M7 | 128 | -0.04561 [-0.1203, 0.0291] | -0.173 | 64/64 | 1 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | PC | 64 | -0.0225 [-0.3605, 0.3155] | -0.0157 | 64/64 | 1 | tested | inconclusive |
+| S2 | TSR@rdesign | TSR@rdesign_zero_offset | PC | 128 | -0.009905 [-0.1375, 0.1177] | -0.018 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | M0 | 64 | -0.0583 [-0.1472, 0.0306] | -0.232 | 64/64 | 1 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | M0 | 64 | -0.0868 [-0.3559, 0.1823] | -0.243 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | M0 | 128 | 0.01861 [-0.0467, 0.08392] | 0.18 | 64/64 | 1 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | M0 | 128 | -0.02897 [-0.06509, 0.007142] | -0.319 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | M3 | 64 | 0.158 [-0.09279, 0.4087] | 0.135 | 64/64 | 1 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | M3 | 64 | -0.03117 [-0.2807, 0.2184] | -0.0234 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | M3 | 128 | 0.1924 [0.01319, 0.3717] | 0.273 | 64/64 | 0.501 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | M3 | 128 | 0.01264 [-0.1675, 0.1928] | 0.0174 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | M7 | 64 | 0.04644 [-0.08689, 0.1798] | 0.131 | 64/64 | 1 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | M7 | 64 | 0.009374 [-0.138, 0.1567] | 0.0243 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | M7 | 128 | -0.02384 [-0.0841, 0.03642] | -0.0977 | 64/64 | 1 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | M7 | 128 | -0.05578 [-0.1305, 0.01895] | -0.199 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | PC | 64 | 0.4032 [0.1926, 0.6139] | 0.433 | 64/64 | 0.00483 | tested | worse |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | PC | 64 | 0.2361 [-0.1497, 0.6218] | 0.169 | 64/64 | 1 | tested | inconclusive |
+| S3 | GaussBeta@rdesign_trust_gauss | GaussBeta@uniform | PC | 128 | 0.1282 [0.03854, 0.2178] | 0.314 | 64/64 | 0.0866 | tested | inconclusive |
+| S3 | BMA@rdesign_trust_bma | BMA@uniform | PC | 128 | 0.1203 [-0.006206, 0.2467] | 0.281 | 64/64 | 0.806 | tested | inconclusive |
 | S4 | GaussBeta@uniform | PureRCT@uniform | M0 | 64 | -0.8906 [-1.131, -0.65] | -0.78 | 64/64 | 2.82e-09 | tested | better |
 | S4 | BMA@uniform | PureRCT@uniform | M0 | 64 | -0.7847 [-0.915, -0.6543] | -0.687 | 64/64 | 6.78e-17 | tested | better |
 | S4 | GaussBeta@uniform | PureRCT@uniform | M0 | 128 | -0.411 [-0.4985, -0.3236] | -0.799 | 64/64 | 1.37e-12 | tested | better |
@@ -69,10 +105,22 @@ Protocol: docs/RDESIGN_TRUST.md; records: docs/RDESIGN_TRUST_RECORDS.md. Q1 and 
 | S4 | BMA@uniform | PureRCT@uniform | PC | 64 | -1.4 [-1.629, -1.171] | -0.501 | 64/64 | 3.75e-17 | tested | better |
 | S4 | GaussBeta@uniform | PureRCT@uniform | PC | 128 | -1.893 [-2.04, -1.746] | -0.822 | 64/64 | 6.45e-34 | tested | better |
 | S4 | BMA@uniform | PureRCT@uniform | PC | 128 | -1.873 [-2.035, -1.712] | -0.814 | 64/64 | 2.25e-31 | tested | better |
-| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | PC | 64 | -0.07566 [-0.2385, 0.0872] | -0.0536 | 64/64 |  | holm_sealed |  |
-| S5 | BMA@rdesign_trust_bma | TSR@rdesign | PC | 64 | 0.2181 [-0.04776, 0.4839] | 0.155 | 64/64 |  | holm_sealed |  |
-| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | PC | 128 | -0.004506 [-0.06789, 0.05888] | -0.00832 | 64/64 |  | holm_sealed |  |
-| S5 | BMA@rdesign_trust_bma | TSR@rdesign | PC | 128 | 0.007361 [-0.1252, 0.1399] | 0.0136 | 64/64 |  | holm_sealed |  |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | M0 | 64 | 0.009318 [-0.03925, 0.05788] | 0.0507 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | M0 | 64 | 0.08672 [-0.01277, 0.1862] | 0.472 | 64/64 | 1 | tested | inconclusive |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | M0 | 128 | 0.02343 [-0.01306, 0.05992] | 0.237 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | M0 | 128 | -0.03704 [-0.08312, 0.009039] | -0.375 | 64/64 | 1 | tested | inconclusive |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | M3 | 64 | -0.1019 [-0.2542, 0.05045] | -0.0711 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | M3 | 64 | -0.1323 [-0.3577, 0.09314] | -0.0923 | 64/64 | 1 | tested | inconclusive |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | M3 | 128 | -0.1036 [-0.2441, 0.03685] | -0.104 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | M3 | 128 | -0.2596 [-0.4119, -0.1072] | -0.26 | 64/64 | 0.0185 | tested | better |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | M7 | 64 | -0.002366 [-0.102, 0.09727] | -0.00585 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | M7 | 64 | -0.01018 [-0.1584, 0.138] | -0.0252 | 64/64 | 1 | tested | inconclusive |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | M7 | 128 | 0.001488 [-0.04669, 0.04967] | 0.0068 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | M7 | 128 | 0.005516 [-0.05008, 0.06112] | 0.0252 | 64/64 | 1 | tested | inconclusive |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | PC | 64 | -0.07566 [-0.2385, 0.0872] | -0.0536 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | PC | 64 | 0.2181 [-0.04776, 0.4839] | 0.155 | 64/64 | 1 | tested | inconclusive |
+| S5 | GaussBeta@rdesign_trust_gauss | TSR@rdesign | PC | 128 | -0.004506 [-0.06789, 0.05888] | -0.00832 | 64/64 | 1 | tested | inconclusive |
+| S5 | BMA@rdesign_trust_bma | TSR@rdesign | PC | 128 | 0.007361 [-0.1252, 0.1399] | 0.0136 | 64/64 | 1 | tested | inconclusive |
 | S6 | GaussBetaRaw@uniform | TSR@uniform | M0 | 64 | 0.0007855 [-0.001442, 0.003013] | 0.00321 | 64/64 | 1 | tested | inconclusive |
 | S6 | BMA_LOO@uniform | TSR@uniform | M0 | 64 | 0.4878 [0.234, 0.7417] | 1.99 | 64/64 | 0.00374 | tested | worse |
 | S6 | GaussBetaRaw@uniform | TSR@uniform | M0 | 128 | 1.906e-05 [-0.0008262, 0.0008643] | 0.000187 | 64/64 | 1 | tested | inconclusive |
@@ -110,6 +158,7 @@ M3 "better" for a trust estimator or arm, with the same contrast at PC (protocol
 
 - Q1 GaussBeta@uniform - TSR@uniform at 64: M3 better; PC inconclusive (-0.009829 [-0.04039, 0.02073]); PC is not worse, so it can count as useful trust updating
 - Q1 GaussBeta@uniform - TSR@uniform at 128: M3 better; PC inconclusive (0.008336 [-0.002334, 0.019]); PC is not worse, so it can count as useful trust updating (a non-significant loss at PC is not evidence of no loss)
+- S5 BMA@rdesign_trust_bma - TSR@rdesign at 128: M3 better; PC inconclusive (0.007361 [-0.1252, 0.1399]); PC is not worse, so it can count as useful trust updating (a non-significant loss at PC is not evidence of no loss)
 - S6 GaussBetaRaw@uniform - TSR@uniform at 64: M3 better; PC inconclusive (-0.009914 [-0.04087, 0.02105]); PC is not worse, so it can count as useful trust updating
 - S6 GaussBetaRaw@uniform - TSR@uniform at 128: M3 better; PC inconclusive (0.008336 [-0.002342, 0.01901]); PC is not worse, so it can count as useful trust updating (a non-significant loss at PC is not evidence of no loss)
 - S6 BMA_LOO@uniform - TSR@uniform at 128: M3 better; PC inconclusive (0.03079 [-0.01163, 0.0732]); PC is not worse, so it can count as useful trust updating (a non-significant loss at PC is not evidence of no loss)
@@ -159,6 +208,38 @@ M3 "better" for a trust estimator or arm, with the same contrast at PC (protocol
 | M0 | uniform | GaussBetaRaw | 128 | 0.1018 | 0.04438 | 0.03268 | 0.1077 | 64 | 0 | 0 |
 | M0 | uniform | BMA_LOO | 64 | 0.7323 | 0.5231 | 0.1276 | 1.046 | 64 | 0 | 0 |
 | M0 | uniform | BMA_LOO | 128 | 0.2286 | 0.09458 | 0.0374 | 0.3096 | 64 | 0 | 0 |
+| M0 | rdesign | TSR | 64 | 0.1839 | 0.06366 | 0.03596 | 0.1823 | 64 | 0 | 0 |
+| M0 | rdesign | TSR | 128 | 0.0988 | 0.04074 | 0.02946 | 0.0664 | 64 | 0 | 0 |
+| M0 | rdesign | PureRCT | 64 | 1.145 | 0.9004 | 0.6432 | 1.517 | 64 | 0 | 0 |
+| M0 | rdesign | PureRCT | 128 | 0.6512 | 0.5538 | 0.3665 | 0.8862 | 64 | 0 | 0 |
+| M0 | rdesign | GaussBeta | 64 | 0.1977 | 0.07435 | 0.03706 | 0.1992 | 64 | 0 | 0 |
+| M0 | rdesign | GaussBeta | 128 | 0.1004 | 0.04428 | 0.0305 | 0.07485 | 64 | 0 | 0 |
+| M0 | rdesign | BMA | 64 | 0.2143 | 0.05703 | 0.03606 | 0.1682 | 64 | 0 | 0 |
+| M0 | rdesign | BMA | 128 | 0.107 | 0.04096 | 0.02865 | 0.07435 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | TSR | 64 | 0.2829 | 0.07789 | 0.03501 | 0.3723 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | TSR | 128 | 0.1301 | 0.05587 | 0.03396 | 0.1335 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | PureRCT | 64 | 1.101 | 0.8762 | 0.649 | 1.542 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | PureRCT | 128 | 0.6275 | 0.5315 | 0.2795 | 0.8149 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | GaussBeta | 64 | 0.2897 | 0.08109 | 0.03581 | 0.3723 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | GaussBeta | 128 | 0.1323 | 0.05654 | 0.03579 | 0.1367 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | BMA | 64 | 0.2937 | 0.06949 | 0.03747 | 0.2835 | 64 | 0 | 0 |
+| M0 | rdesign_zero_offset | BMA | 128 | 0.1184 | 0.04865 | 0.0337 | 0.1002 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | TSR | 64 | 0.1864 | 0.06429 | 0.03649 | 0.2143 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | TSR | 128 | 0.1191 | 0.05011 | 0.03153 | 0.09618 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | PureRCT | 64 | 1.15 | 0.9036 | 0.6325 | 1.558 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | PureRCT | 128 | 0.647 | 0.6472 | 0.3362 | 0.8837 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | GaussBeta | 64 | 0.1932 | 0.07435 | 0.0369 | 0.2427 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | GaussBeta | 128 | 0.1222 | 0.05167 | 0.03273 | 0.1118 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | BMA | 64 | 0.2035 | 0.05813 | 0.03606 | 0.214 | 64 | 0 | 0 |
+| M0 | rdesign_trust_gauss | BMA | 128 | 0.1075 | 0.04408 | 0.02915 | 0.08425 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | TSR | 64 | 0.2843 | 0.08973 | 0.03648 | 0.3252 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | TSR | 128 | 0.07165 | 0.049 | 0.03399 | 0.09228 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | PureRCT | 64 | 1.134 | 0.8169 | 0.6449 | 1.584 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | PureRCT | 128 | 0.3912 | 0.3418 | 0.2094 | 0.5134 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | GaussBeta | 64 | 0.2896 | 0.09686 | 0.03727 | 0.33 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | GaussBeta | 128 | 0.07288 | 0.05101 | 0.03406 | 0.09263 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | BMA | 64 | 0.2706 | 0.06491 | 0.0344 | 0.227 | 64 | 0 | 0 |
+| M0 | rdesign_trust_bma | BMA | 128 | 0.06176 | 0.04012 | 0.03093 | 0.06609 | 64 | 0 | 0 |
 | M3 |  | PureObs |  | 1.427 | 1.41 | 1.298 | 1.631 | 64 | 0 | 0 |
 | M3 | uniform | TSR | 64 | 1.332 | 1.249 | 0.7816 | 1.558 | 64 | 0 | 0 |
 | M3 | uniform | TSR | 128 | 0.8502 | 0.9232 | 0.4086 | 1.187 | 64 | 0 | 0 |
@@ -172,6 +253,38 @@ M3 "better" for a trust estimator or arm, with the same contrast at PC (protocol
 | M3 | uniform | GaussBetaRaw | 128 | 0.73 | 0.7069 | 0.3446 | 0.9685 | 64 | 0 | 0 |
 | M3 | uniform | BMA_LOO | 64 | 1.436 | 1.222 | 0.6955 | 1.735 | 64 | 0 | 0 |
 | M3 | uniform | BMA_LOO | 128 | 0.6759 | 0.6055 | 0.3135 | 0.9558 | 64 | 0 | 0 |
+| M3 | rdesign | TSR | 64 | 1.433 | 1.304 | 1.049 | 1.569 | 64 | 0 | 0 |
+| M3 | rdesign | TSR | 128 | 1 | 1.113 | 0.5524 | 1.348 | 64 | 0 | 0 |
+| M3 | rdesign | PureRCT | 64 | 1.484 | 1.233 | 0.7782 | 1.909 | 64 | 0 | 0 |
+| M3 | rdesign | PureRCT | 128 | 1.031 | 0.9065 | 0.5271 | 1.232 | 64 | 0 | 0 |
+| M3 | rdesign | GaussBeta | 64 | 1.271 | 1.119 | 0.8544 | 1.372 | 64 | 0 | 0 |
+| M3 | rdesign | GaussBeta | 128 | 0.8466 | 0.8705 | 0.4414 | 1.2 | 64 | 0 | 0 |
+| M3 | rdesign | BMA | 64 | 1.511 | 1.304 | 0.9404 | 1.78 | 64 | 0 | 0 |
+| M3 | rdesign | BMA | 128 | 0.9152 | 0.8282 | 0.4608 | 1.128 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | TSR | 64 | 1.399 | 1.26 | 1.001 | 1.613 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | TSR | 128 | 0.9025 | 0.98 | 0.5002 | 1.21 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | PureRCT | 64 | 1.37 | 1.11 | 0.5508 | 1.774 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | PureRCT | 128 | 0.8031 | 0.595 | 0.3913 | 1.013 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | GaussBeta | 64 | 1.285 | 1.134 | 0.707 | 1.628 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | GaussBeta | 128 | 0.7642 | 0.7108 | 0.4754 | 1.027 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | BMA | 64 | 1.454 | 1.181 | 0.7929 | 1.637 | 64 | 0 | 0 |
+| M3 | rdesign_zero_offset | BMA | 128 | 0.8036 | 0.6624 | 0.3811 | 1.138 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | TSR | 64 | 1.416 | 1.248 | 0.9328 | 1.591 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | TSR | 128 | 0.9668 | 0.9327 | 0.5698 | 1.158 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | PureRCT | 64 | 1.617 | 1.378 | 0.8344 | 1.9 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | PureRCT | 128 | 0.9785 | 0.8003 | 0.4963 | 1.157 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | GaussBeta | 64 | 1.331 | 1.222 | 0.8687 | 1.479 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | GaussBeta | 128 | 0.8964 | 0.7957 | 0.5509 | 1.091 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | BMA | 64 | 1.463 | 1.254 | 0.8464 | 1.652 | 64 | 0 | 0 |
+| M3 | rdesign_trust_gauss | BMA | 128 | 0.9359 | 0.7705 | 0.518 | 1.143 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | TSR | 64 | 1.327 | 1.098 | 0.8601 | 1.603 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | TSR | 128 | 0.8521 | 0.8437 | 0.396 | 1.217 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | PureRCT | 64 | 1.453 | 1.106 | 0.6177 | 1.877 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | PureRCT | 128 | 0.7892 | 0.5883 | 0.3793 | 1.138 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | GaussBeta | 64 | 1.216 | 1.046 | 0.7948 | 1.402 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | GaussBeta | 128 | 0.7729 | 0.7341 | 0.3762 | 1.061 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | BMA | 64 | 1.301 | 1.078 | 0.8472 | 1.524 | 64 | 0 | 0 |
+| M3 | rdesign_trust_bma | BMA | 128 | 0.7405 | 0.6353 | 0.3636 | 1.091 | 64 | 0 | 0 |
 | M7 |  | PureObs |  | 0.1961 | 0.1939 | 0.1619 | 0.2269 | 64 | 0 | 0 |
 | M7 | uniform | TSR | 64 | 0.3585 | 0.2409 | 0.1523 | 0.4122 | 64 | 0 | 0 |
 | M7 | uniform | TSR | 128 | 0.2443 | 0.1761 | 0.1242 | 0.2778 | 64 | 0 | 0 |
@@ -185,6 +298,38 @@ M3 "better" for a trust estimator or arm, with the same contrast at PC (protocol
 | M7 | uniform | GaussBetaRaw | 128 | 0.2388 | 0.1666 | 0.1164 | 0.261 | 64 | 0 | 0 |
 | M7 | uniform | BMA_LOO | 64 | 0.7189 | 0.5048 | 0.2708 | 0.9785 | 64 | 0 | 0 |
 | M7 | uniform | BMA_LOO | 128 | 0.3626 | 0.2451 | 0.1574 | 0.4599 | 64 | 0 | 0 |
+| M7 | rdesign | TSR | 64 | 0.4046 | 0.2092 | 0.1507 | 0.5186 | 64 | 0 | 0 |
+| M7 | rdesign | TSR | 128 | 0.2186 | 0.1846 | 0.1038 | 0.268 | 64 | 0 | 0 |
+| M7 | rdesign | PureRCT | 64 | 1.154 | 0.9836 | 0.4867 | 1.304 | 64 | 0 | 0 |
+| M7 | rdesign | PureRCT | 128 | 0.8318 | 0.5689 | 0.3881 | 1.021 | 64 | 0 | 0 |
+| M7 | rdesign | GaussBeta | 64 | 0.4095 | 0.2163 | 0.1507 | 0.5186 | 64 | 0 | 0 |
+| M7 | rdesign | GaussBeta | 128 | 0.2253 | 0.1908 | 0.1018 | 0.283 | 64 | 0 | 0 |
+| M7 | rdesign | BMA | 64 | 0.4035 | 0.2139 | 0.155 | 0.5162 | 64 | 0 | 0 |
+| M7 | rdesign | BMA | 128 | 0.2219 | 0.1969 | 0.122 | 0.2577 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | TSR | 64 | 0.4681 | 0.2659 | 0.1833 | 0.6546 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | TSR | 128 | 0.2642 | 0.1705 | 0.105 | 0.3585 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | PureRCT | 64 | 1.041 | 0.8128 | 0.5688 | 1.221 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | PureRCT | 128 | 0.6564 | 0.5436 | 0.2901 | 0.8084 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | GaussBeta | 64 | 0.4532 | 0.2613 | 0.1413 | 0.6346 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | GaussBeta | 128 | 0.2617 | 0.1578 | 0.09673 | 0.3539 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | BMA | 64 | 0.5554 | 0.264 | 0.1786 | 0.7186 | 64 | 0 | 0 |
+| M7 | rdesign_zero_offset | BMA | 128 | 0.2598 | 0.1848 | 0.09572 | 0.3342 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | TSR | 64 | 0.4042 | 0.2274 | 0.1681 | 0.5787 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | TSR | 128 | 0.2256 | 0.1947 | 0.1322 | 0.2794 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | PureRCT | 64 | 1.089 | 0.9198 | 0.4879 | 1.223 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | PureRCT | 128 | 0.6969 | 0.5571 | 0.295 | 0.8923 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | GaussBeta | 64 | 0.4022 | 0.2508 | 0.1678 | 0.5121 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | GaussBeta | 128 | 0.2201 | 0.1872 | 0.1206 | 0.2753 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | BMA | 64 | 0.452 | 0.249 | 0.1861 | 0.5229 | 64 | 0 | 0 |
+| M7 | rdesign_trust_gauss | BMA | 128 | 0.2329 | 0.1945 | 0.1392 | 0.2871 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | TSR | 64 | 0.4076 | 0.2779 | 0.1443 | 0.4673 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | TSR | 128 | 0.2281 | 0.1986 | 0.1166 | 0.3068 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | PureRCT | 64 | 0.9826 | 0.7444 | 0.4078 | 1.296 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | PureRCT | 128 | 0.4316 | 0.3236 | 0.1966 | 0.5257 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | GaussBeta | 64 | 0.3999 | 0.2627 | 0.1431 | 0.481 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | GaussBeta | 128 | 0.2205 | 0.1969 | 0.1251 | 0.3025 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | BMA | 64 | 0.3944 | 0.231 | 0.1334 | 0.4486 | 64 | 0 | 0 |
+| M7 | rdesign_trust_bma | BMA | 128 | 0.2241 | 0.192 | 0.1071 | 0.3063 | 64 | 0 | 0 |
 | PC |  | PureObs |  | 30.85 | 30.81 | 30.33 | 31.34 | 64 | 0 | 0 |
 | PC | uniform | TSR | 64 | 0.9422 | 0.7362 | 0.5271 | 1.193 | 64 | 0 | 0 |
 | PC | uniform | TSR | 128 | 0.4003 | 0.3734 | 0.2715 | 0.461 | 64 | 0 | 0 |

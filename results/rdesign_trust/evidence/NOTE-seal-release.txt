@@ -1,0 +1,1 @@
+2026-12-19 17:31:59 KST, job 139227: out/analysis (analysis and checker job 135393, sealed while V1's R-Design temperature was unbound) was renamed, unchanged, to out/analysis-135393-sealed/ before the seal-release rerun with config commit 22f3b4f44d18711cd7eebf438e061af1d1f2567b. SHA256SUMS.retained lists those files under out/analysis/.

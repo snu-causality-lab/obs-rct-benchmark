@@ -1,6 +1,6 @@
 {
  "pass": true,
- "n_checks": 8848,
+ "n_checks": 8835,
  "n_failed": 0,
  "passed_by_kind": {
   "admission": 8,
@@ -10,7 +10,6 @@
   "estimate": 2816,
   "l1": 6,
   "score": 64,
-  "sealing": 13,
   "seeds": 260,
   "smoke": 8,
   "trajectory": 1536,
@@ -281,6 +280,5 @@
   62063
  ],
  "units_checked": 256,
- "failed": [],
- "redacted_details": 0
+ "failed": []
 }
