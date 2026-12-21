@@ -25,4 +25,6 @@ IHDP and ACIC adapters load separately obtained files without redistributing the
 
 [`results/reported_values/`](results/reported_values/README.md) records numbers transcribed or digitized from the CorNet and Integrative R-learner papers, each with its source location; it contains no copy of either paper. Its replays ran separately obtained, unmodified upstream code; their drivers and job files are original to this repository.
 
+[Adaptive v1](docs/ADAPTIVE_COMPARISON.md) cites the exact ABC3 and R-Design revisions. The ABC3 replay checks the benchmark implementation against a separately obtained author checkout. The R-Design adapter reads selected definitions from a separate pinned author checkout. The study uses separately installed TabPFN 6.0.5 and 10.0.0 with a checksum-verified v2.5 checkpoint.
+
 Any contribution that copies third-party code or bundles data must add its origin, exact version, applicable license, required notices, and distribution permission before inclusion. If permission cannot be established, retain a citation and write an equation translation or provide an external installation step.

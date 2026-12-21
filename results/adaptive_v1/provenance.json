@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "campaign": "adaptive_v1",
+  "status": "passed",
+  "producer_commit": "732cb676358e09a83be77e4214dde56f0b7b6472",
+  "config_sha256": "a6532e2ee26d4b48bf49e9f299865407aafd7c9c1a7fadc90f23bbec2d739c84",
+  "source_aggregate_sha256": "49448f5a72a585f5cbc6c2b9054c95bfc13bf77e9af8c68f51dcae6f63824371",
+  "binding_sha256": {
+    "manifest.json": "fd9f8f9cebb862c108170546e8ad69daaea0bf429a8882d02a701807604569db",
+    "tasks.tsv": "9237dc676f4d0231a6e4cbea2b3d297b48a0e75b069666a278ff8fc52fa50c0a",
+    "runtime.json": "d9274ff194320d7e06f4be2c5f98291faa8643eb97a98b7ce7fd3c0277c14a2c",
+    "admission.json": "5707646e1726f31e0f089a45c4c952e438b13163cc1bbb41624d54fdb4ba674e"
+  },
+  "report_sha256": "1369e80e2262ae3bd6eb6d2da5cf7ab1b62971975effb6cb7e3c1b3ee1103eff",
+  "coverage_sha256": "720068edacfd62245790ce3c32c2c364485a9536aeda27eb02b2b45b1edad1f5",
+  "verification_sha256": "816ff884b5db1e2e3013b4923498aa2884b601e4058cb18d7c74b430123d926f",
+  "checker_sha256": "7d107860a0f74afc04826a8deb2b763da5cf0146528297a178ea36a7cded0650",
+  "oracle_sha256": "52db98ff96017d7a3f0ea0cdf5bbeddf504bd242b4839d26c1fca693b2ceedb4",
+  "receipt_checker_sha256": "9e2c741b0d05c6558cba2692c2d3ce4e114ba4204e121a569ad3c56952e3f39d",
+  "shards_verified": 768,
+  "fits_checked": 47616,
+  "mse_recomputed": 47616,
+  "acquisition_prefixes_arm_marginals_checked": 9216,
+  "comparisons_checked": 26,
+  "primary_conditions_checked": 572,
+  "m11_conditions_checked": 52,
+  "paired_deltas_checked": 36608,
+  "fit_statuses": {
+    "complete": 47616,
+    "failed": 0,
+    "unavailable": 0
+  },
+  "decision_counts": {
+    "better": 16,
+    "unresolved": 451,
+    "untested": 0,
+    "worse": 105
+  },
+  "verified_coverage_counts": {
+    "acquisition_prefixes_complete": 9216,
+    "acquisition_prefixes_requested": 9216,
+    "fits_complete": 47616,
+    "fits_requested": 47616,
+    "trajectories_complete": 4608,
+    "trajectories_requested": 4608
+  },
+  "paired_deltas_by_budget": {
+    "128": 18304,
+    "512": 18304
+  }
+}

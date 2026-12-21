@@ -1,5 +1,7 @@
 # Sequential recruitment with a fixed candidate pool
 
+This page describes the reference study with fixed randomization. [Adaptive v1](ADAPTIVE_COMPARISON.md) evaluates ABC3 and R-Design with the option to choose treatment arms as well as subjects. [Adaptive v1 results](../results/adaptive_v1/SCIENTIFIC_RESULT.md)
+
 This track evaluates a two-stage recruitment decision separately from the static `TrainingView` benchmark. A policy receives the observational training sample, the candidate pool's covariates and only the trial outcomes already purchased. The evaluator keeps unrevealed treatments/outcomes and all target effect truth. Querying a row costs one trial outcome and cannot be repeated.
 
 The [reference configuration](../configs/adaptive_reference.toml) fixes three structural mechanisms (M0, M3 and M9), 32 independent sample seeds, a 2,048-row candidate pool, OBS size 2,000, target evaluation size 2,048 and trial budgets 128/512. Each policy starts from the same uniformly sampled 32-row pilot. It orders the remaining candidates once after seeing that pilot. The two budgets are fixed prefixes of that order, not selected stopping times. All policies share the same pool, realized potential trial observations and independent target evaluation rows within a mechanism/seed.
