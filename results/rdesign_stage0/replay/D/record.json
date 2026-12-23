@@ -1,0 +1,244 @@
+{
+ "D1_known_fixture": {
+  "n_candidates_checked": 4,
+  "max_abs_error": 6.938893903907228e-17,
+  "bound": 1.0202759022050326e-09,
+  "arm_agreement": true,
+  "pass": true,
+  "arms": [
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "D2_example_rounds": [
+  {
+   "round": 1,
+   "n_candidates": 990,
+   "n_reference": 100,
+   "oracle": {
+    "n_candidates_checked": 30,
+    "max_abs_error": 2.7755575615628914e-17,
+    "bound": 1.279293521699141e-09,
+    "arm_agreement": true,
+    "pass": true
+   },
+   "independent": {
+    "covariance_max_relative_error": 2.2402805133331054e-15,
+    "score_max_relative_error": 3.039818727253634e-15,
+    "noise_variance": [
+     0.21020224557218126,
+     0.08474049970771665
+    ],
+    "training_condition_number": 234.33387850214353,
+    "inconclusive": false,
+    "pass": true
+   }
+  },
+  {
+   "round": 10,
+   "n_candidates": 945,
+   "n_reference": 100,
+   "oracle": {
+    "n_candidates_checked": 30,
+    "max_abs_error": 1.6750923564901044e-17,
+    "bound": 1.9273901425689075e-11,
+    "arm_agreement": true,
+    "pass": true
+   },
+   "independent": {
+    "covariance_max_relative_error": 5.431234831140128e-15,
+    "score_max_relative_error": 1.2756086489373919e-14,
+    "noise_variance": [
+     1.4311094156223914,
+     2.260996884217042
+    ],
+    "training_condition_number": 202.17123788772466,
+    "inconclusive": false,
+    "pass": true
+   }
+  },
+  {
+   "round": 19,
+   "n_candidates": 900,
+   "n_reference": 100,
+   "oracle": {
+    "n_candidates_checked": 30,
+    "max_abs_error": 1.2088854223213374e-17,
+    "bound": 1.468735520146227e-11,
+    "arm_agreement": true,
+    "pass": true
+   },
+   "independent": {
+    "covariance_max_relative_error": 1.2990484170057176e-14,
+    "score_max_relative_error": 3.3744293085159346e-14,
+    "noise_variance": [
+     0.7233435658591105,
+     1.898366373397278
+    ],
+    "training_condition_number": 543.9060275877737,
+    "inconclusive": false,
+    "pass": true
+   }
+  }
+ ],
+ "D3_v1_settings": [
+  {
+   "mechanism": "M3",
+   "seed": 61999,
+   "n_candidates": 2016,
+   "n_reference": 512,
+   "charges": 32,
+   "hashes": {
+    "reference": "b46d0a3b7f22be05876b5d92563b9c035ca12cc4bd68336e9786ddb2ebb332b8",
+    "eval": "a4b758fbd3b7eb89e0cb1772b077a0dd0adf7e049c1befd995140f869799502c",
+    "pool": "e29db2494e8f4b4d3a9fc50e0dbb4524345bf950b35e43b57e2e21f5f0edb2eb"
+   },
+   "covariance_shape": [
+    5056,
+    5056
+   ],
+   "reference_is_separate": true,
+   "pilot_rows_removed": true,
+   "tabpfn": {
+    "device": "cuda",
+    "devices_": "(device(type='cuda', index=0),)",
+    "n_estimators": 8,
+    "random_state": "0"
+   },
+   "oracle": {
+    "n_candidates_checked": 64,
+    "max_abs_error": 4.445388973101446e-26,
+    "bound": 1.0000000021083135e-12,
+    "arm_agreement": true,
+    "pass": true
+   },
+   "independent": {
+    "covariance_max_relative_error": 1.5941980423196618e-16,
+    "score_max_relative_error": 2.1085046996082995e-13,
+    "noise_variance": [
+     2.0020549718225458,
+     2.7856569153537385
+    ],
+    "training_condition_number": 1.3914143103451806,
+    "inconclusive": false,
+    "pass": true
+   },
+   "softmax_concentration_T1": {
+    "n_candidates": 2016,
+    "max_over_min_probability": 1.0,
+    "effective_candidates": 2016.000000000001,
+    "entropy_over_uniform": 0.9999999999999997,
+    "top_batch_probability_mass": 0.007936507936507936,
+    "uniform_top_batch_mass": 0.007936507936507936
+   },
+   "softmax_concentration_T0.5": {
+    "n_candidates": 2016,
+    "max_over_min_probability": 1.0,
+    "effective_candidates": 2016.000000000001,
+    "entropy_over_uniform": 0.9999999999999997,
+    "top_batch_probability_mass": 0.007936507936507936,
+    "uniform_top_batch_mass": 0.007936507936507936
+   },
+   "example_batch_rows": [
+    42,
+    1751,
+    954,
+    327,
+    1464,
+    78,
+    872,
+    1810,
+    1738,
+    2016,
+    1965,
+    235,
+    973,
+    1238,
+    164,
+    1425
+   ],
+   "arm_share_treated": 0.0,
+   "pass": true
+  },
+  {
+   "mechanism": "PC",
+   "seed": 61999,
+   "n_candidates": 2016,
+   "n_reference": 512,
+   "charges": 32,
+   "hashes": {
+    "reference": "8b1d4c08fad10c8581960ccc976070463870e68ec3ce777d706ecae0a02af316",
+    "eval": "0fe94967bb7a8c984a3eae01d44274e832cc521df3d49ef0fd101b2d9fcca334",
+    "pool": "3c593fb0d0d6fb013f28b0244088cab52e7e3c6d3af01b5dabcf69cf5790ed24"
+   },
+   "covariance_shape": [
+    5056,
+    5056
+   ],
+   "reference_is_separate": true,
+   "pilot_rows_removed": true,
+   "tabpfn": {
+    "device": "cuda",
+    "devices_": "(device(type='cuda', index=0),)",
+    "n_estimators": 8,
+    "random_state": "0"
+   },
+   "oracle": {
+    "n_candidates_checked": 64,
+    "max_abs_error": 8.673617379884035e-18,
+    "bound": 2.4734724581073643e-10,
+    "arm_agreement": true,
+    "pass": true
+   },
+   "independent": {
+    "covariance_max_relative_error": 5.450474100629227e-15,
+    "score_max_relative_error": 6.1967677123226806e-15,
+    "noise_variance": [
+     1.099830237395902,
+     1.1216152754230957
+    ],
+    "training_condition_number": 346.0859595835794,
+    "inconclusive": false,
+    "pass": true
+   },
+   "softmax_concentration_T1": {
+    "n_candidates": 2016,
+    "max_over_min_probability": 1.0239639742283788,
+    "effective_candidates": 2015.9438731220275,
+    "entropy_over_uniform": 0.999998176089689,
+    "top_batch_probability_mass": 0.008080620957831165,
+    "uniform_top_batch_mass": 0.007936507936507936
+   },
+   "softmax_concentration_T0.5": {
+    "n_candidates": 2016,
+    "max_over_min_probability": 667.5379922259839,
+    "effective_candidates": 475.5211890848511,
+    "entropy_over_uniform": 0.8715675788580481,
+    "top_batch_probability_mass": 0.07075063693788555,
+    "uniform_top_batch_mass": 0.007936507936507936
+   },
+   "example_batch_rows": [
+    42,
+    1751,
+    954,
+    327,
+    1464,
+    78,
+    871,
+    1809,
+    1738,
+    2016,
+    1965,
+    235,
+    973,
+    1238,
+    164,
+    1425
+   ],
+   "arm_share_treated": 0.49702380952380953,
+   "pass": true
+  }
+ ]
+}

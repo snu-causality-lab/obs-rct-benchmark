@@ -1,0 +1,146 @@
+{
+ "schema": "rdesign_stage0_admission_v1",
+ "admission": "pass",
+ "criteria": {
+  "A_example_replay": true,
+  "B_softmax_branch": true,
+  "D1_known_fixture": true,
+  "D2_example_oracle": true
+ },
+ "diagnostics": {
+  "C_tabpfn_offset_replay": true,
+  "C_stage1_refit_max_abs_diff": 0.0,
+  "D2_independent_covariance": true,
+  "D2_independent_inconclusive": false,
+  "D3_oracle": true,
+  "D3_independent_covariance": true,
+  "D3_independent_inconclusive": false,
+  "C_error": null,
+  "D3_errors": {}
+ },
+ "v1_settings": {
+  "tabpfn_v25_offset": {
+   "verified": true,
+   "evidence": "Part C replays the authors' loop with obs_model_name='tabpfn' (TabPFN-2.5 checkpoint, CUDA); D3 scores V1-sized pools with it."
+  },
+  "independent_target_reference": {
+   "verified": true,
+   "evidence": "D3 passes a separate 512-row target sample as predict_mus's test set and checks the scores with the scalar Gaussian oracle; the recomputed covariance is reported separately as diagnostics.D3_independent_covariance. The authors' loop always uses OBS X."
+  },
+  "softmax_batch_sampling": {
+   "verified": true,
+   "evidence": "Part B runs the authors' softmax branch with batch 16 and reproduces each batch from the captured RNG state."
+  },
+  "shared_pilot_in_source_loop": {
+   "verified": false,
+   "reason": "The authors' loop draws its own random warm start; the shared 32-row Bernoulli(0.5) pilot enters only through the adapter (D3)."
+  },
+  "temperature": {
+   "verified": false,
+   "reason": "V1 freezes the temperature before its main run. At temperature 1 the softmax acts on raw EPIG values; see the concentration records.",
+   "D3_softmax_concentration_T1": [
+    {
+     "n_candidates": 2016,
+     "max_over_min_probability": 1.0,
+     "effective_candidates": 2016.000000000001,
+     "entropy_over_uniform": 0.9999999999999997,
+     "top_batch_probability_mass": 0.007936507936507936,
+     "uniform_top_batch_mass": 0.007936507936507936
+    },
+    {
+     "n_candidates": 2016,
+     "max_over_min_probability": 1.0239639742283788,
+     "effective_candidates": 2015.9438731220275,
+     "entropy_over_uniform": 0.999998176089689,
+     "top_batch_probability_mass": 0.008080620957831165,
+     "uniform_top_batch_mass": 0.007936507936507936
+    }
+   ],
+   "D3_softmax_concentration_T0.5": [
+    {
+     "n_candidates": 2016,
+     "max_over_min_probability": 1.0,
+     "effective_candidates": 2016.000000000001,
+     "entropy_over_uniform": 0.9999999999999997,
+     "top_batch_probability_mass": 0.007936507936507936,
+     "uniform_top_batch_mass": 0.007936507936507936
+    },
+    {
+     "n_candidates": 2016,
+     "max_over_min_probability": 667.5379922259839,
+     "effective_candidates": 475.5211890848511,
+     "entropy_over_uniform": 0.8715675788580481,
+     "top_batch_probability_mass": 0.07075063693788555,
+     "uniform_top_batch_mass": 0.007936507936507936
+    }
+   ]
+  }
+ },
+ "adapter_differences": [
+  "Data boundary: V1 gives predict_mus a separate target reference; the authors' loop gives OBS X.",
+  "Pilot: V1 shares one uniformly ordered 32-row pilot with Bernoulli(0.5) arms; the authors draw a random warm start with random arms.",
+  "Batch: V1 samples 16 by softmax without replacement; the example takes the top 5 by score.",
+  "Pool: V1 fixes both potential outcomes per candidate before any policy runs; CausalICMSim stores both outcomes with shared noise."
+ ],
+ "identity": {
+  "harness": {
+   "rdesign_stage0_run.py": "7efa80badbdc904c8fae14e3e0c8f218712e0c33875a70634dcce27722a0fb3d",
+   "rdesign_upstream.py": "4096464de664ee37803a5dccb6850d6e860756d72aa7bb7d0f4e443ee033f4f4",
+   "rdesign_stage0_replay.py": "5ae8f0ffb73d50b20f9e4599b8408ddac1e63005253b3d34bb3032085761f955",
+   "analyze_rdesign_stage0.py": "771283f1e54fb8ca49436ebf8dd750229813eb0478a0d78ced80ce183b33b9c2",
+   "verify_rdesign_stage0.py": "6c7679ec5c1a63ca72c17242ab63a19c40f7b148d03bdf15819c1e903acc26be",
+   "config": "5a7685e27c3c759da6024016a168f46db8e0877263ed1b1b77955f8a22d3f225"
+  },
+  "replay": "5ae8f0ffb73d50b20f9e4599b8408ddac1e63005253b3d34bb3032085761f955",
+  "code_id": "3c909a4e54fd4180a5895ec53503494bd28f2dfa",
+  "upstream": {
+   "commit": "4a65a15d4d5a4751bb136ffd9835587ef58e1159",
+   "files": {
+    "run_example.sh": "6f564a3ba2cadb6dca17d47fb9c2b31b4241e0808865e10080d24973e8253fdc",
+    "src/application/main.py": "fc989fe8635c24647e0b575807781b4bab08c498971ba1632ecbf357bac70a94",
+    "src/application/workflows/active_learning.py": "a062998c913731e55228286a1390f2781569ac815dc9db4777bca7a3edc0968c",
+    "src/application/workflows/utils.py": "fcc65d2de92f4579f666d4aa0db8356f5ad82de4124e2912d8ee08ce4ffe7eb6",
+    "src/library/acquisitions.py": "791f5213c8af07c5e3c0e2af14e9dc793b40a0617d58b6a2c65f2588b529dab9",
+    "src/library/datasets/CausalICM.py": "21ff53be714522407520134cc09434f46a8bc68d5b51e041c92dd08e28498ab4",
+    "src/library/datasets/active_learning.py": "9a15348c56f40a3a1a80598a9eb611b1b825efc91233d3eedc92175257be8145",
+    "src/library/models/pureobs.py": "e18b12523c5e2449ff9633024abfbdd9321b71ba8b3d4791593c18cb93afedec",
+    "src/library/models/purerct.py": "ba9e89f5e83c027037843371096db4dba9bf3c70015142fe981360df321d3729",
+    "src/library/models/tsr.py": "6ca4a7e133fd4cda2805aef14d50c11703090dfa34145f832ea88b8b7ecaf316",
+    "src/library/modules/cmgp.py": "8db75d2e28905e703a4379b24bb3e220fded8a27034c1dd47ed611758390c159",
+    "src/library/modules/pfn.py": "126736691c7b8ec6526da974a0694b7da2f9a0cb7fdb708de8ce444699a84249",
+    "src/library/utils.py": "9c6870f43d2755951ef6558c931ac92082908f78b8132866ab96f2c145d7ef01"
+   },
+   "tar_sha256": "3109eca1892bc3b62dfc6cd3351b44fe26e59a2c5aae7c8c00adef1fba78673a"
+  },
+  "versions": {
+   "python": "3.12.3",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "pandas": "2.2.3",
+   "scikit-learn": "1.7.2",
+   "torch": "2.3.1+cu121",
+   "GPy": "1.13.2",
+   "paramz": "0.9.6",
+   "gpytorch": "1.14",
+   "linear-operator": "0.6.1",
+   "tabpfn": "6.0.5",
+   "tabpfn-common-utils": "0.2.23",
+   "huggingface-hub": "1.33.0",
+   "PyYAML": "6.0.2",
+   "matplotlib": "3.11.2"
+  },
+  "device": {
+   "cuda_available": true,
+   "torch_cuda": "12.1",
+   "device_name": "NVIDIA GeForce RTX 3090",
+   "device_count": 1
+  },
+  "host": "b04",
+  "slurm_job": "953555",
+  "tabpfn_cache": {
+   "checkpoint": "tabpfn-v2.5-regressor-v2.5_default.ckpt",
+   "sha256": "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8",
+   "other_files": []
+  }
+ }
+}

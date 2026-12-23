@@ -1,0 +1,334 @@
+{
+ "schema": "rdesign_stage0_unit_v1",
+ "mechanism": "M0",
+ "seed": 61999,
+ "smoke": true,
+ "status": "complete",
+ "fits": [
+  {
+   "model": "PureObs",
+   "budget": null,
+   "status": "ok",
+   "fit_seconds": 1.296494434995111,
+   "predict_seconds": 2.060206007998204,
+   "tabpfn": {
+    "device": "cuda",
+    "devices_": "(device(type='cuda', index=0),)",
+    "n_estimators": 8,
+    "random_state": "0"
+   },
+   "prediction_shape": [
+    2048
+   ]
+  },
+  {
+   "model": "TSR",
+   "budget": 32,
+   "status": "ok",
+   "arm_counts": [
+    17,
+    15
+   ],
+   "fit_seconds": 1.3591886409849394,
+   "stage1_reused": false,
+   "predict_seconds": 7.518539716984378,
+   "tabpfn": {
+    "device": "cuda",
+    "devices_": "(device(type='cuda', index=0),)",
+    "n_estimators": 8,
+    "random_state": "0"
+   },
+   "prediction_shape": [
+    2048
+   ]
+  },
+  {
+   "model": "PureRCT",
+   "budget": 32,
+   "status": "ok",
+   "arm_counts": [
+    17,
+    15
+   ],
+   "fit_seconds": 0.2754169199906755,
+   "predict_seconds": 6.605069168988848,
+   "prediction_shape": [
+    2048
+   ]
+  },
+  {
+   "model": "TSR",
+   "budget": 64,
+   "status": "ok",
+   "arm_counts": [
+    30,
+    34
+   ],
+   "fit_seconds": 0.2994017130113207,
+   "stage1_reused": true,
+   "predict_seconds": 6.5759997889981605,
+   "tabpfn": {
+    "device": "cuda",
+    "devices_": "(device(type='cuda', index=0),)",
+    "n_estimators": 8,
+    "random_state": "0"
+   },
+   "prediction_shape": [
+    2048
+   ]
+  },
+  {
+   "model": "PureRCT",
+   "budget": 64,
+   "status": "ok",
+   "arm_counts": [
+    30,
+    34
+   ],
+   "fit_seconds": 0.3593633709824644,
+   "predict_seconds": 6.578743858990492,
+   "prediction_shape": [
+    2048
+   ]
+  },
+  {
+   "model": "TSR",
+   "budget": 128,
+   "status": "ok",
+   "arm_counts": [
+    68,
+    60
+   ],
+   "fit_seconds": 0.29008343900204636,
+   "stage1_reused": true,
+   "predict_seconds": 6.639733299991349,
+   "tabpfn": {
+    "device": "cuda",
+    "devices_": "(device(type='cuda', index=0),)",
+    "n_estimators": 8,
+    "random_state": "0"
+   },
+   "prediction_shape": [
+    2048
+   ]
+  },
+  {
+   "model": "PureRCT",
+   "budget": 128,
+   "status": "ok",
+   "arm_counts": [
+    68,
+    60
+   ],
+   "fit_seconds": 0.5645632689993363,
+   "predict_seconds": 6.643866614991566,
+   "prediction_shape": [
+    2048
+   ]
+  }
+ ],
+ "diagnostics": {
+  "charges": 128,
+  "pehe_crosscheck": [
+   {
+    "model": "PureObs",
+    "budget": null,
+    "finite": true
+   },
+   {
+    "model": "TSR",
+    "budget": 32,
+    "finite": true
+   },
+   {
+    "model": "PureRCT",
+    "budget": 32,
+    "finite": true
+   },
+   {
+    "model": "TSR",
+    "budget": 64,
+    "finite": true
+   },
+   {
+    "model": "PureRCT",
+    "budget": 64,
+    "finite": true
+   },
+   {
+    "model": "TSR",
+    "budget": 128,
+    "finite": true
+   },
+   {
+    "model": "PureRCT",
+    "budget": 128,
+    "finite": true
+   }
+  ],
+  "max_gpu_memory_bytes": 1133328384
+ },
+ "data": {
+  "meta": {
+   "generator": "structural_v1",
+   "generator_version": "2.0.0",
+   "config": {
+    "name": "rdesign_stage0_M0",
+    "mechanism": "M0",
+    "n_obs": 2048,
+    "n_rct_train": 2048,
+    "n_rct_tune": 32,
+    "n_rct_test": 64,
+    "n_eval": 2048,
+    "n_target_reference": 512,
+    "d": 5,
+    "signal_basis": "axis_aligned",
+    "signal_seed": 2025,
+    "confounding_coordinate_offset": 0,
+    "covariate_rho": 0.0,
+    "covariate_marginals": "gaussian",
+    "bias_geometry": "constant",
+    "clean_fraction": 0.5,
+    "bias_min": 1.0,
+    "resolvability": 1.0,
+    "u_predictability": 0.0,
+    "confounding_treatment": 0.0,
+    "confounding_outcome_0": 1.0,
+    "confounding_outcome_1": 1.0,
+    "hidden_outcome_correlation": 1.0,
+    "hidden_distribution": "normal",
+    "quadrature_order": 21,
+    "treatment_linear_scale": 1.0,
+    "treatment_nonlinearity": 0.0,
+    "propensity_floor": 0.01,
+    "rct_propensity": 0.5,
+    "outcome_geometry": "smooth",
+    "cate_geometry": "smooth",
+    "cate_alignment": "orthogonal",
+    "cate_scale": 1.0,
+    "obs_covariate_shift": 0.0,
+    "rct_covariate_shift": 0.0,
+    "obs_selection_strength": 0.0,
+    "rct_selection_strength": 0.0,
+    "rct_hidden_selection_strength": 0.0,
+    "participation_outcome_loading_0": 0.0,
+    "participation_outcome_loading_1": 0.0,
+    "obs_baseline_shift": 0.0,
+    "obs_cate_shift": 0.0,
+    "source_shift_geometry": "smooth",
+    "noise_std": 1.0,
+    "noise_distribution": "normal",
+    "noise_heteroskedasticity": 0.0
+   }
+  },
+  "n_obs": 2048,
+  "n_pool": 2048,
+  "n_eval": 2048,
+  "d": 5,
+  "pilot_rows": [
+   1218,
+   1564,
+   634,
+   751,
+   811,
+   1015,
+   914,
+   540,
+   1387,
+   747,
+   1739,
+   1505,
+   12,
+   720,
+   213,
+   514,
+   1656,
+   1258,
+   946,
+   2,
+   881,
+   971,
+   1627,
+   932,
+   411,
+   1458,
+   1886,
+   524,
+   1954,
+   412,
+   421,
+   340
+  ],
+  "order_sha256": "90f52a55dbc869acf23b99301d3c4b07d87b17f66626d39d4d3880ee3d5108ea",
+  "obs_sha256": "7c5b50df8c7d85a942f8063b34ebf7f92ea19099150febef1c8f45e6f0be681f",
+  "pool_X_sha256": "e29db2494e8f4b4d3a9fc50e0dbb4524345bf950b35e43b57e2e21f5f0edb2eb",
+  "pool_arms_sha256": "f26af76830652062e8168aff344fb904ccfddf3df85a5498ba9371767cbf32b4",
+  "eval_X_sha256": "a4b758fbd3b7eb89e0cb1772b077a0dd0adf7e049c1befd995140f869799502c",
+  "eval_tau_sha256": null,
+  "reference_X_sha256": "b46d0a3b7f22be05876b5d92563b9c035ca12cc4bd68336e9786ddb2ebb332b8"
+ },
+ "timing": {
+  "unit_seconds": 134.08846241098945
+ },
+ "identity": {
+  "harness": {
+   "rdesign_stage0_run.py": "7efa80badbdc904c8fae14e3e0c8f218712e0c33875a70634dcce27722a0fb3d",
+   "rdesign_upstream.py": "4096464de664ee37803a5dccb6850d6e860756d72aa7bb7d0f4e443ee033f4f4",
+   "rdesign_stage0_replay.py": "5ae8f0ffb73d50b20f9e4599b8408ddac1e63005253b3d34bb3032085761f955",
+   "analyze_rdesign_stage0.py": "771283f1e54fb8ca49436ebf8dd750229813eb0478a0d78ced80ce183b33b9c2",
+   "verify_rdesign_stage0.py": "6c7679ec5c1a63ca72c17242ab63a19c40f7b148d03bdf15819c1e903acc26be",
+   "config": "5a7685e27c3c759da6024016a168f46db8e0877263ed1b1b77955f8a22d3f225"
+  },
+  "code_id": "3c909a4e54fd4180a5895ec53503494bd28f2dfa",
+  "upstream": {
+   "commit": "4a65a15d4d5a4751bb136ffd9835587ef58e1159",
+   "files": {
+    "run_example.sh": "6f564a3ba2cadb6dca17d47fb9c2b31b4241e0808865e10080d24973e8253fdc",
+    "src/application/main.py": "fc989fe8635c24647e0b575807781b4bab08c498971ba1632ecbf357bac70a94",
+    "src/application/workflows/active_learning.py": "a062998c913731e55228286a1390f2781569ac815dc9db4777bca7a3edc0968c",
+    "src/application/workflows/utils.py": "fcc65d2de92f4579f666d4aa0db8356f5ad82de4124e2912d8ee08ce4ffe7eb6",
+    "src/library/acquisitions.py": "791f5213c8af07c5e3c0e2af14e9dc793b40a0617d58b6a2c65f2588b529dab9",
+    "src/library/datasets/CausalICM.py": "21ff53be714522407520134cc09434f46a8bc68d5b51e041c92dd08e28498ab4",
+    "src/library/datasets/active_learning.py": "9a15348c56f40a3a1a80598a9eb611b1b825efc91233d3eedc92175257be8145",
+    "src/library/models/pureobs.py": "e18b12523c5e2449ff9633024abfbdd9321b71ba8b3d4791593c18cb93afedec",
+    "src/library/models/purerct.py": "ba9e89f5e83c027037843371096db4dba9bf3c70015142fe981360df321d3729",
+    "src/library/models/tsr.py": "6ca4a7e133fd4cda2805aef14d50c11703090dfa34145f832ea88b8b7ecaf316",
+    "src/library/modules/cmgp.py": "8db75d2e28905e703a4379b24bb3e220fded8a27034c1dd47ed611758390c159",
+    "src/library/modules/pfn.py": "126736691c7b8ec6526da974a0694b7da2f9a0cb7fdb708de8ce444699a84249",
+    "src/library/utils.py": "9c6870f43d2755951ef6558c931ac92082908f78b8132866ab96f2c145d7ef01"
+   },
+   "tar_sha256": "3109eca1892bc3b62dfc6cd3351b44fe26e59a2c5aae7c8c00adef1fba78673a"
+  },
+  "tabpfn_cache": {
+   "checkpoint": "tabpfn-v2.5-regressor-v2.5_default.ckpt",
+   "sha256": "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8",
+   "other_files": []
+  },
+  "versions": {
+   "python": "3.12.3",
+   "numpy": "1.26.4",
+   "scipy": "1.12.0",
+   "pandas": "2.2.3",
+   "scikit-learn": "1.7.2",
+   "torch": "2.3.1+cu121",
+   "GPy": "1.13.2",
+   "paramz": "0.9.6",
+   "gpytorch": "1.14",
+   "linear-operator": "0.6.1",
+   "tabpfn": "6.0.5",
+   "tabpfn-common-utils": "0.2.23",
+   "huggingface-hub": "1.33.0",
+   "PyYAML": "6.0.2",
+   "matplotlib": "3.11.2"
+  },
+  "device": {
+   "cuda_available": true,
+   "torch_cuda": "12.1",
+   "device_name": "NVIDIA GeForce RTX 3090",
+   "device_count": 1
+  },
+  "host": "b20",
+  "slurm_job": "953077",
+  "slurm_array_task": null
+ }
+}
