@@ -1,16 +1,16 @@
 # OBS–RCT Benchmark
 
-Suppose you have a small randomized trial (RCT) and a larger observational sample (OBS) whose treatment assignment may be confounded. Does the OBS sample help you estimate conditional average treatment effects (CATE) better than the trial alone? This repository is a benchmark for that question, for researchers who develop or evaluate methods that combine the two.
+Suppose you have a small randomized trial (RCT) and a larger observational sample (OBS) whose treatment assignment may be confounded. Does the OBS sample help you estimate conditional average treatment effects (CATE) better than the trial alone? This repository is a benchmark for that question, for researchers who develop or evaluate methods that combine the two. The [trial design study](#who-should-enter-the-trial-next) also asks which outcome to collect next when each observation costs one unit.
 
 It provides:
 
 - **31 catalog presets with known true CATE.** Nine come from the simulation designs of six published papers. Twenty-two are structural: twelve mechanisms and ten paired variants that vary hidden confounding, bias shape and population shift. The [recruitment follow-up](docs/ADAPTIVE_FOLLOWUP.md) uses additional support and noise scenarios.
 - **One method interface and a set of methods.** Simple baselines are built in. Adapters run four published fusion methods and the `grf` causal forest from their authors' code, and one further fusion method is reimplemented here.
-- **Result packets.** They keep every fit, its seed and any failure, together with the code and environment that produced it.
+- **Result packets.** Each study records its design, coverage, available numerical evidence and reproduction instructions.
 
-**Main finding so far.** The [v1 core study](results/v1_core/SCIENTIFIC_RESULT.md) compares each method with an RCT-only learner chosen from trial data alone, as an analyst without the true CATE could do. CorNet with raw inputs has significantly lower error in 51 of 60 conditions with a 128-row trial and higher error in none; with a 512-row trial, 37 lower and 7 higher. DataFusionPPI is higher in 39 of its 58 applicable conditions with the smaller trial and mostly unresolved with the larger one. In [wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), the linear Integrative R-learner is better in 62 of 120 conditions and worse in 8, and TSR is worse in 80 or more under every TabPFN release. These results come from synthetic presets inspected during development. They do not show how the methods behave on real data.
+**Main finding so far.** The [v1 core study](results/v1_core/SCIENTIFIC_RESULT.md) compares static methods with an RCT-only learner chosen from trial data alone, as an analyst without the true CATE could do. CorNet with raw inputs has significantly lower error in 51 of 60 conditions with a 128-row trial and higher error in none; with a 512-row trial, 37 lower and 7 higher. DataFusionPPI is higher in 39 of its 58 applicable conditions with the smaller trial and mostly unresolved with the larger one. In [wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), the linear Integrative R-learner is better in 62 of 120 conditions and worse in 8, and TSR is worse in 80 or more under every TabPFN release. These results come from synthetic presets inspected during development. They do not show how the methods behave on real data.
 
-This is a research alpha, version 0.3.0a8. The [technical report](docs/REPORT.md) ([PDF](https://github.com/snu-causality-lab/obs-rct-benchmark/releases/download/report-2026-11-17/obsrct_benchmark_icml.pdf)) is an AI-generated research draft covering the studies released through November 17, 2026. It is not peer reviewed.
+This is a research alpha, version 0.3.0a8. The [technical report](docs/REPORT.md) ([PDF](https://github.com/snu-causality-lab/obs-rct-benchmark/releases/download/report-2026-12-25/obsrct_benchmark_icml.pdf)) is an AI-generated research draft updated on December 25, 2026 with the [adaptive recruitment comparison](docs/REPORT.md#adaptive-recruitment-section-7-appendix-j). It is not peer reviewed.
 
 ## What is implemented
 
@@ -27,7 +27,8 @@ Each method is registered as one or more *recipes*, a method with fixed settings
 | Integrative R-learner, linear and quadratic bases | Wu and Yang (2022) | OBS and RCT | Authors' R code at a pinned commit | [Wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), [native panel](results/native_panel/SCIENTIFIC_RESULT.md) |
 | Causal-ICM with borrowing fixed at ρ = 0.5 or selected by the paper's cross-validation, plus two source-restricted controls | Dimitriou et al. (2026) | OBS and RCT | Authors' code, hash-verified. The selected-ρ recipe follows the paper and the authors' tuning notebooks | [Wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), [selected-ρ addendum](results/v1_icm_selected/SCIENTIFIC_RESULT.md), [native panel](results/native_panel/SCIENTIFIC_RESULT.md), [GP experiment](results/gp_source_pilot/SCIENTIFIC_RESULT.md) |
 | Honest causal forest | Athey, Tibshirani and Wager (2019) | RCT only | `grf` 2.6.1, pinned | [Wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), [native panel](results/native_panel/SCIENTIFIC_RESULT.md) |
-| Two-stage residual (TSR) estimator from R-Design and source-restricted controls | Gao et al. (2026) | OBS and RCT | Static reimplementation uses a TabPFN offset and a two-output GP on trial residuals. [Adaptive v1](docs/ADAPTIVE_COMPARISON.md) also calls the authors' acquisition and TSR definitions from pinned source. | [Static TSR](results/tsr_study/SCIENTIFIC_RESULT.md) · [TabPFN versions](results/v1_wave2/SCIENTIFIC_RESULT.md) · [Adaptive v1](results/adaptive_v1/SCIENTIFIC_RESULT.md) |
+| Two-stage residual (TSR) estimator from R-Design and source-restricted controls | Cha and Lee (2024), [ABC3](https://arxiv.org/abs/2412.11104v1) | Structural mechanisms in adaptive v1 | Acquisition checked against the authors' implementation, with separate final GPs for each arm |
+| Gao et al. (2026) | OBS and RCT | Static reimplementation uses a TabPFN offset and a two-output GP on trial residuals. [Adaptive v1](docs/ADAPTIVE_COMPARISON.md) also calls the authors' acquisition and TSR definitions from pinned source. | [Static TSR](results/tsr_study/SCIENTIFIC_RESULT.md) · [TabPFN versions](results/v1_wave2/SCIENTIFIC_RESULT.md) · [Adaptive v1](results/adaptive_v1/SCIENTIFIC_RESULT.md) |
 
 Optional recipes need more than the core install: R and pinned upstream code for Integrative R and the causal forest, the authors' code for Causal-ICM, and the `tsr` extra with a TabPFN checkpoint for TSR (GPU recommended). See [native settings](docs/V03_ADAPTERS.md), [installing upstream code](#public-upstream-methods) and the [TSR packet](results/tsr_study/README.md).
 
@@ -78,13 +79,11 @@ The reference is realistic, not strong. Selection on 128 rows is noisy, so in th
 - **CorNet does better without the benchmark's input standardization.** Its mean error is lower with raw inputs in 95 of 120 conditions. The catalog ran only the standardized form.
 - **CorNet falls behind in a few designs with the larger trial.** With raw inputs it is significantly worse than the reference in seven conditions, all at RCT 512: its own paper's design, M8 and power likelihood (paper text) at both OBS sizes, and C06 at OBS 512.
 - **OBS-only and naive pooling help where OBS bias is small and hurt where hidden confounding is strong:** blue in M0 and several paired and paper presets, red in most structural mechanisms (M2–M6, M10).
-- **R-Design's estimator alone did not help.** In the separate TSR study, TSR beat its matched RCT-only GP significantly in 4 of 120 conditions, all in the one preset whose target lies outside the trial's support, and lost in 49. The same recipe in [wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), on other seeds, gave 6 and 48, with four of the six wins again in that preset. TabPFN v2.5, the paper's release, and v3 changed TSR's error in at most 6 of 120 conditions.
+- **Static TSR rarely improved on its trial-only control.** In the separate TSR study, TSR beat its matched RCT-only GP significantly in 4 of 120 conditions, all in the one preset whose target lies outside the trial's support, and lost in 49. The same recipe in [wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md), on other seeds, gave 6 and 48, with four of the six wins again in that preset. TabPFN v2.5, the paper's release, and v3 changed TSR's error in at most 6 of 120 conditions.
 - **Wave 2 adds four methods on the same grid.** The linear Integrative R-learner is better than the reference in 62 of 120 conditions and worse in 8. That is close to CorNet with the larger trial (35 against 37 better) and well behind it with the smaller one (27 against 51). Adding OBS to Causal-ICM's GP helps it in 109 of 120 conditions and never hurts, but that GP is weak without OBS. grf's causal forest, fitted to the trial alone, beats the reference in 38 of 60 conditions: the reference is realistic, not strong.
 - **Causal-ICM's own choice of ρ borrows heavily, which pays mainly with the larger trial.** Selecting the borrowing parameter by the paper's cross-validation, inside each fit, picks ρ ≥ 0.9 in 82% of core fits and 92% of stress fits. On the core grid it is better than ρ = 0.5 in 16 conditions and worse in 3 with the larger trial, but better in 16 and worse in 14 with the smaller, where it borrows heavily even under localized confounding. On the stress dials it is better in 35 of 64 conditions and worse in 2 ([selected-ρ addendum](results/v1_icm_selected/SCIENTIFIC_RESULT.md)).
 
 Beating `rct_selected` is competitiveness at equal trial labels, not evidence that OBS data caused the gain. [`scripts/render_v1_core.py`](scripts/render_v1_core.py) regenerates the figure and table from the published packet.
-
-The [adaptive v1 study](results/adaptive_v1/SCIENTIFIC_RESULT.md) compares six recruitment policies at 128 and 512 outcomes. Against uniform recruitment with `rct_selected`, the complete R-Design procedure has significantly lower CATE MSE in four and higher error in seven of 22 primary conditions after Holm correction. ABC3 has higher error in seven and unresolved differences in fifteen. Matched-estimator comparisons assess recruitment separately.
 
 ### Where the winner stops winning
 
@@ -100,6 +99,27 @@ For a method that wins, the benchmark builds settings that violate the assumptio
 - **One dial did not test what it meant to.** A high-frequency bias of fixed size averages out under smoothing, so the bias-frequency dial made the bias easier for every smoothing learner.
 - **DataFusionPPI** was never significantly better than the reference and was significantly worse in 3 of 64 conditions, two of them extrapolation conditions. Its error rose to 2.03 times the reference's when the trial was narrow and 1.57 times when the OBS sample was small.
 - **The wave-2 recipes on the same dials.** In the [stress addendum](results/stress_wave2/SCIENTIFIC_RESULT.md), the linear Integrative R-learner was significantly better than the reference in 46 of 64 conditions and worse in one. Under the hidden effect modifier that undid CorNet it stayed significantly better at the strongest level, though its advantage narrowed in between; with the smaller trial, a target population shifted away from the trial reversed it. TSR never beat the reference at level 0 of any dial.
+
+## Who should enter the trial next?
+
+The [adaptive v1 study](results/adaptive_v1/SCIENTIFIC_RESULT.md) starts six policies with the same 32-person randomized pilot. Each has 128 or 512 outcomes to spend, including the pilot. Changing the final estimator can change the answer.
+
+| Comparison against uniform recruitment | Lower CATE MSE | Higher | Unresolved |
+| --- | ---: | ---: | ---: |
+| R-Design with the authors' TSR vs the trial-only selector | 4 | 7 | 11 |
+| R-Design with the authors' TSR on both sides | 0 | 2 | 20 |
+| ABC3 with per-arm GPs vs the trial-only selector | 0 | 7 | 15 |
+| ABC3 with per-arm GPs on both sides | 1 | 2 | 19 |
+| Geometry with ridge T-learners on both sides | 7 | 0 | 15 |
+| Geometry with ExtraTrees T-learners on both sides | 0 | 0 | 22 |
+
+Each row covers 11 synthetic mechanisms at two budgets, with 64 paired seeds per condition and a separate Holm correction across the 22 tests. For example, in M0 at 512 outcomes the R-Design difference is −0.119 against the selector and −0.007 with TSR fixed. The latter is unresolved. A gain for a procedure alone cannot identify what recruitment contributed.
+
+![All 26 paired comparisons of CATE mean squared error at budgets 128 and 512. Downward teal triangles indicate lower error, upward orange triangles higher error and gray cells unresolved comparisons.](docs/figures/adaptive_v1.svg)
+
+The IDs identify rows in [the comparison data](results/adaptive_v1/comparisons.json). ABC3 coin randomizes treatment. R-Design zero removes the OBS offset during acquisition. The common TSR uses the benchmark implementation. M11 has separate [descriptive summaries](results/adaptive_v1/SCIENTIFIC_RESULT.md#m11). See the [design](docs/ADAPTIVE_COMPARISON.md) and [matrix renderer](scripts/render_adaptive_matrix.py).
+
+A [uniform-recruitment check](results/rdesign_stage0/README.md) and a [study of updating the OBS offset](results/rdesign_trust/README.md) use different seeds and budgets. The latter takes top-ranked batches, while adaptive v1 samples by softmax. Their results are reported separately.
 
 ## Quick start
 
@@ -132,11 +152,11 @@ Quickstart uses two designs and two seeds; catalog smoke uses all 31 designs and
 
 ## Read the results
 
-Each study has its own frozen code version, target, budgets and inference rules. The [results index](results/README.md) gives coverage and failures for each, and each packet's README gives the commands that reproduce it.
+Each study has its own frozen code version, target, budgets and inference rules. The [results index](results/README.md) gives coverage and failures for each, and the linked guides give reproduction instructions.
 
 | Study | Folder | Question |
 | --- | --- | --- |
-| [v1 core study](results/v1_core/SCIENTIFIC_RESULT.md) | `results/v1_core` | Every catalog method on fresh seeds against an RCT-only reference chosen from trial data; the figure above |
+| [v1 core study](results/v1_core/SCIENTIFIC_RESULT.md) | `results/v1_core` | Every catalog method on fresh seeds against an RCT-only reference chosen from trial data |
 | [Wave 2](results/v1_wave2/SCIENTIFIC_RESULT.md) | `results/v1_wave2` | Integrative R, Causal-ICM, the causal forest and TSR under three TabPFN releases on the v1 core grid, against the same reference |
 | [Stress study 1](results/stress_cornet/SCIENTIFIC_RESULT.md) | `results/stress_cornet` | Does CorNet keep winning when the assumptions its paper states are violated one at a time? |
 | [Stress addendum](results/stress_wave2/SCIENTIFIC_RESULT.md) | `results/stress_wave2` | The wave-2 recipes on stress study 1's dials and seeds |
@@ -146,6 +166,8 @@ Each study has its own frozen code version, target, budgets and inference rules.
 | [Native panel](results/native_panel/SCIENTIFIC_RESULT.md) | `results/native_panel` | Authors' code at default settings, including Integrative R, Causal-ICM and the causal forest, on six mechanisms at two trial budgets |
 | [Controlled GP experiment](results/gp_source_pilot/SCIENTIFIC_RESULT.md) | `results/gp_source_pilot` | Does OBS help one fixed GP as OBS bias grows? |
 | [Matched-M2 comparison](results/reference_study/SCIENTIFIC_RESULT.md) | `results/reference_study` | CorNet and DataFusionPPI against nonlinear RCT-only controls on four matched variants of M2 |
+| [R-Design model check](results/rdesign_stage0/README.md) | `results/rdesign_stage0` | How do the authors’ TSR, PureRCT and PureObs compare under uniform recruitment? |
+| [R-Design offset study](results/rdesign_trust/README.md) | `results/rdesign_trust` | Does updating trust in the offset improve estimation or acquisition? |
 | [Adaptive v1](results/adaptive_v1/SCIENTIFIC_RESULT.md) | `results/adaptive_v1` | How do ABC3 and R-Design compare with uniform recruitment at equal outcome budgets? |
 | [Recruitment comparison](results/adaptive_reference/SCIENTIFIC_RESULT.md) | `results/adaptive_reference` | Does choosing which trial subjects to recruit help, when every acquired outcome is charged? |
 | [Paper-reported values](results/reported_values/README.md) | `results/reported_values` | Published CorNet and Integrative R results against reruns of the authors' code and the benchmark at the papers' settings |
