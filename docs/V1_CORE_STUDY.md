@@ -173,6 +173,8 @@ After those waves, each item gets its own protocol:
 
 ## Revisions and errata
 
+**2026-12-26, interpretation of the selection score.** The conditional expectation claimed in step 4 requires a validation draw independent of the fitted functions. Arm-stratified folds need not satisfy this condition. With 128 fair-coin assignments, if fold 5's training portion contains 55 treated and 48 controls, its treated total before splitting must be 68 because `68 − floor(68/5) = 55`. The held-out treatment share is therefore 13/25 given those training counts. The [comparison guide](REPORT.md#what-the-trial-only-selector-measures) distinguishes the selection loss from target error on separate evaluation draws. The scoring implementation and stored estimates use the rule fixed at [the study freeze](https://github.com/snu-causality-lab/obs-rct-benchmark/blob/a10fe6db4abe3535f00b46da2e5d61566b18cbfc/docs/V1_CORE_STUDY.md#the-reference-rct_selected).
+
 **2026-11-14, after results.** No change to the analysis. Only the status line above now points to the results.
 
 - **Before results.** A change before any main-run metric is read is recorded here with its date and reason.
